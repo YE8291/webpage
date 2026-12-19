@@ -1,0 +1,29 @@
+# Dependencias
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Entorno (solo se versiona .env.example)
+.env*
+!.env.example
+
+# Archivos subidos y datos locales
+/media
+/uploads
+
+# Registros y volcados de base de datos
+*.log
+npm-debug.log*
+*.dump
+*.sql
+*.sql.gz
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/
+*.pem
