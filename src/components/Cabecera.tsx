@@ -13,7 +13,7 @@ export async function Cabecera({ idioma }: { idioma: Idioma }) {
     obtenerConfiguracion(idioma),
     obtenerHerramientas(idioma),
   ])
-  const nombre = configuracion?.nombreEquipo ?? 'Yellow Experience'
+  const nombre = configuracion?.nombreEquipo ?? 'Golden Yellow Experience'
   const numero = configuracion?.numeroEquipo ?? 8291
   const logo = esMedia(configuracion?.logo) && configuracion.logo.url ? configuracion.logo : null
   const fuente = logo ? fuenteLogo(logo) : null

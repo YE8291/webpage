@@ -21,6 +21,7 @@ import {
 
 import { inicioDelDia } from '../lib/fecha'
 import config from '../payload.config'
+import { avisoPrivacidadEn, avisoPrivacidadEs } from './avisoPrivacidad'
 import { crearImagen, type FormaImagen } from './imagenes'
 import { textoEnriquecido } from './lexical'
 
@@ -437,7 +438,7 @@ async function sembrar() {
         heroBotonURL: '/areas',
         heroImagen: imgHero,
         heroTexto: 'Texto de ejemplo para la portada del sitio.',
-        heroTitulo: 'Yellow Experience 8291 (de prueba)',
+        heroTitulo: 'Golden Yellow Experience 8291 (de prueba)',
         mostrarActividadesProximas: true,
         mostrarPatrocinadoresDestacados: true,
         quienesSomos: 'Texto de ejemplo: aquí va la presentación del equipo. Reemplázalo con el texto real.',
@@ -454,7 +455,7 @@ async function sembrar() {
         cifras: [{ etiqueta: 'Team number', id: filaCifra?.id, valor: '8291' }],
         heroBotonTexto: 'Meet the team (sample)',
         heroTexto: 'Sample text for the site hero.',
-        heroTitulo: 'Yellow Experience 8291 (sample)',
+        heroTitulo: 'Golden Yellow Experience 8291 (sample)',
         quienesSomos: 'Sample text: the team introduction goes here. Replace it with the real text.',
       },
       locale: 'en',
@@ -466,8 +467,9 @@ async function sembrar() {
       data: {
         direccion: 'Calz. Cuauhtémoc 1480 Sur, Eduardo Guerra, 27280 Torreón, Coah.',
         email: 'first@bateil.edu.mx',
+        avisoPrivacidad: avisoPrivacidadEs,
         mostrarHerramientas: false,
-        nombreEquipo: 'Yellow Experience',
+        nombreEquipo: 'Golden Yellow Experience',
         numeroEquipo: 8291,
         redes: {
           facebook: 'https://www.facebook.com/p/Yellow-Experience-8291-100087047145897/',
@@ -475,6 +477,13 @@ async function sembrar() {
           tiktok: 'https://www.tiktok.com/@yellow.experience.8291',
         },
       },
+      locale: 'es',
+      slug: 'configuracion',
+    } as never)
+    await payload.updateGlobal({
+      ...base,
+      data: { avisoPrivacidad: avisoPrivacidadEn },
+      locale: 'en',
       slug: 'configuracion',
     } as never)
 

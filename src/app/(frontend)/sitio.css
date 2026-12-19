@@ -1562,6 +1562,10 @@ main:focus {
   margin-bottom: var(--e-2);
 }
 
+.beneficios__correo {
+  margin: var(--e-4) 0 0;
+}
+
 .beneficios__contacto {
   display: flex;
   flex-wrap: wrap;
@@ -1808,7 +1812,8 @@ main:focus {
   white-space: pre-line;
 }
 
-.pie__redes {
+.pie__redes,
+.pie__enlaces {
   list-style: none;
 }
 
@@ -1833,9 +1838,137 @@ main:focus {
 
 @media (min-width: 52rem) {
   .pie__rejilla {
-    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
     gap: var(--e-7);
   }
+}
+
+/* ---------------------------------------------------------------- Formularios (Únete y Patrocínanos) */
+
+.columna-angosta {
+  max-width: 44rem;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--e-5);
+}
+
+.campo {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.campo > label,
+.casilla label {
+  font-weight: 800;
+}
+
+.campo__marca {
+  color: var(--c-apagado);
+  font-size: var(--t-chica);
+  font-weight: 600;
+}
+
+.campo__ayuda {
+  margin: 0;
+  color: var(--c-apagado);
+  font-size: var(--t-chica);
+}
+
+.campo input[type='text'],
+.campo input[type='email'],
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.85rem;
+  border: var(--borde) solid var(--c-texto);
+  border-radius: var(--radio-foto);
+  background: var(--c-fondo);
+  color: var(--c-texto);
+  font: inherit;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input[aria-invalid='true'],
+.campo select[aria-invalid='true'],
+.campo textarea[aria-invalid='true'] {
+  border-color: var(--c-error);
+  border-width: 3px;
+}
+
+.campo__error {
+  margin: 0;
+  color: var(--c-error);
+  font-weight: 700;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+
+.casilla input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--c-texto);
+}
+
+.formulario__nota {
+  max-width: var(--medida);
+}
+
+/* Campo trampa: fuera de la pantalla, no se puede enfocar ni los lectores de pantalla lo anuncian. */
+.campo-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formulario-aviso {
+  padding: var(--e-4) var(--e-5);
+  border: var(--borde) solid var(--c-texto);
+  border-left-width: 0.5rem;
+  background: var(--c-suave);
+}
+
+.formulario-aviso:focus {
+  outline: 3px solid var(--c-texto);
+  outline-offset: 3px;
+}
+
+.formulario-aviso h2 {
+  font-size: var(--t-h3);
+}
+
+.formulario-aviso p {
+  margin: 0 0 var(--e-3);
+}
+
+.formulario-aviso ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.formulario-aviso--error {
+  border-color: var(--c-error);
+}
+
+.formulario-aviso--error a {
+  font-weight: 700;
+}
+
+.formulario-aviso--exito {
+  border-color: var(--c-primario);
 }
 
 /* ---------------------------------------------------------------- Vista previa del personal */

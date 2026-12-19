@@ -1,5 +1,7 @@
 import path from 'path'
 
+import { cabecerasIPValidas, type CabeceraIP } from './lib/cabecerasIP'
+
 function required(name: string): string {
   const value = process.env[name]?.trim()
   if (!value) {
@@ -25,7 +27,23 @@ function parseMediaDir(): string {
   return path.resolve(process.env.MEDIA_DIR?.trim() || './media')
 }
 
+// Cabecera que trae la IP real del visitante, solo si hay un proxy de confianza delante del sitio
+// (por ejemplo Cloudflare Tunnel). Sin proxy de confianza cualquiera puede inventar estas cabeceras,
+// así que por defecto no se usa ninguna. Valores: vacío, "cf-connecting-ip" o "x-forwarded-for".
+
+function parseCabeceraIP(): CabeceraIP | null {
+  const v = process.env.TRUSTED_PROXY_HEADER?.trim().toLowerCase()
+  if (!v) return null
+  if ((cabecerasIPValidas as readonly string[]).includes(v)) return v as CabeceraIP
+  throw new Error(
+    `TRUSTED_PROXY_HEADER no es válida (valor recibido: "${v}"). Usa "cf-connecting-ip", "x-forwarded-for" o déjala vacía.`,
+  )
+}
+
 export const env = {
+  // Mientras el sitio sea de prueba los buscadores no deben indexarlo: solo ALLOW_INDEXING=true lo permite.
+  indexacionPermitida: process.env.ALLOW_INDEXING?.trim().toLowerCase() === 'true',
+  proxyConfiable: parseCabeceraIP(),
   databaseURL: required('DATABASE_URL'),
   mediaDir: parseMediaDir(),
   payloadSecret: required('PAYLOAD_SECRET'),

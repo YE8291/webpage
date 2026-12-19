@@ -95,3 +95,16 @@ export const editarGlobal: Access = ({ data, req: { user } }) => {
   if (esColaborador(user)) return data?._status !== 'published'
   return false
 }
+
+// ---------------------------------------------------------------------------------------------
+// Mensajes de los formularios (fase 4)
+// ---------------------------------------------------------------------------------------------
+
+/** Mensajes: solo administradores y editores los leen y cambian su estado y notas. */
+export const gestionarMensajes: Access = ({ req: { user } }) => esAdminOEditor(user)
+
+/** Solo un administrador borra mensajes. */
+export const borrarMensajes: Access = ({ req: { user } }) => esAdmin(user)
+
+/** Nadie crea mensajes por la API ni desde el panel: solo el manejador del formulario en el servidor. */
+export const nadie: Access = () => false

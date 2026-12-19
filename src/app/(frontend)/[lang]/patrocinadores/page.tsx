@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { TarjetaPatrocinador } from '../../../../components/Patrocinador'
@@ -6,6 +7,7 @@ import { listarNiveles, patrocinadoresPorNivel } from '../../../../lib/datos'
 import { colorSeguro } from '../../../../lib/color'
 import { metadatosPagina } from '../../../../lib/metadatos'
 import { obtenerConfiguracion } from '../../../../lib/datos'
+import { ruta } from '../../../../lib/url'
 
 type Props = { params: Promise<{ lang: string }> }
 
@@ -104,20 +106,15 @@ export default async function Patrocinadores({ params }: Props) {
             </ul>
           ) : null}
           <p className="beneficios__contacto">
-            {email ? (
-              <>
-                {t.patrocinadores.escribenos}{' '}
-                <a
-                  className="boton"
-                  href={`mailto:${email}?subject=${encodeURIComponent(textos(lang).cta.patrocinarAsunto)}`}
-                >
-                  {email}
-                </a>
-              </>
-            ) : (
-              t.patrocinadores.contactoSinCorreo
-            )}
+            <Link className="boton" href={ruta(lang, 'patrocinanos')} prefetch={false}>
+              {t.patrocinadores.botonFormulario}
+            </Link>
           </p>
+          {email ? (
+            <p className="beneficios__correo">
+              {t.patrocinadores.escribenos} <a href={`mailto:${email}`}>{email}</a>
+            </p>
+          ) : null}
         </div>
       </section>
     </>

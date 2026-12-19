@@ -2,10 +2,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Imagen } from '../../../../../components/Imagen'
+import { JsonLd } from '../../../../../components/JsonLd'
 import { BloqueFecha, EnlaceExterno } from '../../../../../components/Piezas'
 import { TextoRico, tieneTextoRico } from '../../../../../components/TextoRico'
 import { esIdioma, textos } from '../../../../../i18n/diccionario'
-import { esMedia, obtenerActividad } from '../../../../../lib/datos'
+import { env } from '../../../../../env'
+import { esMedia, obtenerActividad, obtenerConfiguracion } from '../../../../../lib/datos'
+import { eventoJsonLd } from '../../../../../lib/jsonld'
 import { fechaLarga } from '../../../../../lib/fecha'
 import { metadatosPagina } from '../../../../../lib/metadatos'
 import { enlaceSeguro, ruta } from '../../../../../lib/url'
@@ -37,9 +40,21 @@ export default async function ActividadDetalle({ params }: Props) {
   const portada = esMedia(a.portada) && a.portada.url ? a.portada : null
   const galeria = (a.galeria ?? []).filter((m): m is Media => esMedia(m) && Boolean(m.url))
   const mapa = enlaceSeguro(a.mapaURL)
+  const c = await obtenerConfiguracion(lang)
+  const evento = eventoJsonLd({
+    descripcion: a.resumen,
+    fechaFin: a.fechaFin,
+    fechaInicio: a.fechaInicio,
+    imagen: portada ? new URL(portada.sizes?.large?.url ?? portada.url ?? '', env.serverURL).toString() : null,
+    lugar: a.lugar,
+    organizador: c?.nombreEquipo ?? 'Golden Yellow Experience',
+    titulo: a.titulo,
+    url: new URL(ruta(lang, `actividades/${slug}`), env.serverURL).toString(),
+  })
 
   return (
     <article>
+      <JsonLd datos={evento} />
       <header className="pagina-cabeza">
         <div className="contenedor actividad-cabeza">
           <BloqueFecha fecha={a.fechaInicio} idioma={lang} />

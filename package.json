@@ -1,8 +1,8 @@
 {
-  "name": "yellow-experience-web",
+  "name": "golden-yellow-experience-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Sitio web del equipo FRC Yellow Experience 8291",
+  "description": "Sitio web del equipo FRC Golden Yellow Experience 8291",
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
@@ -15,7 +15,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "test": "cross-env NODE_OPTIONS=--no-deprecation node --import ./test/registrar.mjs --test --test-force-exit --test-concurrency=1 \"test/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",

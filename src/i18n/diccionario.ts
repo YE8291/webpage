@@ -8,6 +8,62 @@ export const idiomaPorDefecto: Idioma = 'es'
 export const esIdioma = (valor: unknown): valor is Idioma =>
   typeof valor === 'string' && (idiomas as readonly string[]).includes(valor)
 
+/** Textos de los formularios Únete y Patrocínanos. */
+export type Formularios = {
+  avisoAbre: string
+  avisoCasilla: string
+  avisoEnlace: string
+  correo: string
+  correoAyuda: string
+  enviar: string
+  enviando: string
+  errores: {
+    caducado: string
+    corto: string
+    correo: string
+    largo: string
+    limite: string
+    obligatorio: string
+    opcion: string
+    privacidad: string
+    rapido: string
+    servidor: string
+    token: string
+  }
+  exitoOtro: string
+  exitoTexto: string
+  exitoTitulo: string
+  interesAunNoSe: string
+  mensaje: string
+  nombre: string
+  obligatorio: string
+  opcional: string
+  resumenErrores: string
+  unete: {
+    interes: string
+    interesAyuda: string
+    intro: string
+    mensaje: string
+    mensajeAyuda: string
+    metaDescripcion: string
+    nombre: string
+    privacidadMenores: string
+    titulo: string
+  }
+  patrocinio: {
+    contacto: string
+    interes: string
+    interesAyuda: string
+    intro: string
+    mensaje: string
+    mensajeAyuda: string
+    metaDescripcion: string
+    organizacion: string
+    sinPreferencia: string
+    titulo: string
+  }
+}
+
 export type Diccionario = {
   nav: {
     areas: string
@@ -54,13 +110,10 @@ export type Diccionario = {
     unirmeTitulo: string
     unirmeTexto: string
     unirmeBoton: string
-    unirmeAsunto: string
     patrocinarTitulo: string
     patrocinarTexto: string
     patrocinarBoton: string
-    patrocinarAsunto: string
     verNiveles: string
-    sinCorreo: string
   }
   areas: {
     titulo: string
@@ -93,7 +146,7 @@ export type Diccionario = {
     beneficios: string
     sinBeneficios: string
     escribenos: string
-    contactoSinCorreo: string
+    botonFormulario: string
     metaDescripcion: string
   }
   robots: {
@@ -136,7 +189,13 @@ export type Diccionario = {
     tiktok: string
     youtube: string
     verMapa: string
+    enlaces: string
+    unete: string
+    patrocinanos: string
+    privacidad: string
   }
+  formularios: Formularios
+  privacidad: { titulo: string; intro: string; vacio: string; vacioContacto: string; metaDescripcion: string }
   noEncontrada: { titulo: string; texto: string; irInicio: string }
 }
 
@@ -188,15 +247,12 @@ export const es: Diccionario = {
   cta: {
     titulo: 'Súmate al equipo',
     unirmeTitulo: 'Quiero unirme',
-    unirmeTexto: 'Cuéntanos qué te interesa y qué área te llama la atención.',
-    unirmeBoton: 'Escribir para unirme',
-    unirmeAsunto: 'Quiero unirme al equipo',
+    unirmeTexto: 'Cuéntanos qué te interesa y qué área te llama la atención con un breve formulario.',
+    unirmeBoton: 'Quiero unirme',
     patrocinarTitulo: 'Quiero patrocinar',
-    patrocinarTexto: 'Si tu empresa o tu negocio quiere apoyar al equipo, escríbenos y platicamos las opciones.',
-    patrocinarBoton: 'Escribir para patrocinar',
-    patrocinarAsunto: 'Quiero patrocinar al equipo',
+    patrocinarTexto: 'Si tu empresa o tu negocio quiere apoyar al equipo, cuéntanos en un breve formulario y platicamos las opciones.',
+    patrocinarBoton: 'Quiero patrocinar',
     verNiveles: 'Ver niveles de patrocinio',
-    sinCorreo: 'Pronto publicaremos un correo de contacto.',
   },
   areas: {
     titulo: 'Áreas',
@@ -228,8 +284,8 @@ export const es: Diccionario = {
     patrocinanosIntro: 'Niveles de patrocinio y lo que incluye cada uno.',
     beneficios: 'Incluye',
     sinBeneficios: 'Escríbenos para conocer lo que incluye este nivel.',
-    escribenos: 'Escríbenos a',
-    contactoSinCorreo: 'Pronto publicaremos un correo de contacto.',
+    escribenos: 'También puedes escribir a',
+    botonFormulario: 'Quiero patrocinar',
     metaDescripcion: 'Patrocinadores del equipo y cómo apoyar su trabajo.',
   },
   robots: {
@@ -272,6 +328,71 @@ export const es: Diccionario = {
     tiktok: 'TikTok',
     youtube: 'YouTube',
     verMapa: 'Ver en el mapa',
+    enlaces: 'Participa',
+    unete: 'Únete al equipo',
+    patrocinanos: 'Patrocínanos',
+    privacidad: 'Aviso de privacidad',
+  },
+  formularios: {
+    avisoAbre: '(se abre en otra pestaña)',
+    avisoCasilla: 'He leído el',
+    avisoEnlace: 'aviso de privacidad',
+    correo: 'Correo electrónico',
+    correoAyuda: 'Solo lo usaremos para responderte.',
+    enviar: 'Enviar mensaje',
+    enviando: 'Enviando…',
+    errores: {
+      caducado: 'El formulario estuvo abierto demasiado tiempo. Espera unos segundos e inténtalo de nuevo; no perdiste lo que escribiste.',
+      corto: 'Escribe un poco más (al menos 10 caracteres).',
+      correo: 'Escribe un correo válido, por ejemplo nombre@ejemplo.com.',
+      largo: 'Es demasiado largo. Acórtalo.',
+      limite: 'Se enviaron demasiados mensajes desde esta conexión. Inténtalo de nuevo más tarde.',
+      obligatorio: 'Este campo es obligatorio.',
+      opcion: 'Elige una de las opciones de la lista.',
+      privacidad: 'Debes confirmar que leíste el aviso de privacidad.',
+      rapido: 'Enviaste el formulario muy rápido. Espera unos segundos e inténtalo de nuevo.',
+      servidor: 'No pudimos guardar tu mensaje. Inténtalo de nuevo en unos minutos.',
+      token: 'No pudimos comprobar el formulario. Inténtalo de nuevo; no perdiste lo que escribiste.',
+    },
+    exitoOtro: 'Enviar otro mensaje',
+    exitoTexto: 'Recibimos tu mensaje. El equipo lo revisará y te responderá al correo que escribiste.',
+    exitoTitulo: 'Mensaje enviado',
+    interesAunNoSe: 'Aún no lo sé',
+    mensaje: 'Mensaje',
+    nombre: 'Nombre',
+    obligatorio: 'obligatorio',
+    opcional: 'opcional',
+    resumenErrores: 'Revisa estos campos para poder enviar el mensaje:',
+    unete: {
+      interes: 'Área de interés',
+      interesAyuda: 'Si no estás seguro, elige "Aún no lo sé"; te ayudamos a decidir.',
+      intro: 'Cuéntanos quién eres y qué te interesa. Solo te pedimos lo necesario.',
+      mensaje: 'Mensaje',
+      mensajeAyuda: 'Por ejemplo, qué te gustaría aprender o aportar al equipo.',
+      metaDescripcion: 'Escríbenos para unirte al equipo.',
+      nombre: 'Tu nombre',
+      privacidadMenores: 'Si eres menor de edad, cuéntalo en tu mensaje y pide a tu mamá, papá o tutor que lo revise contigo. No escribas teléfonos, escuela ni domicilio.',
+      titulo: 'Únete al equipo',
+    },
+    patrocinio: {
+      contacto: 'Nombre de la persona de contacto',
+      interes: 'Nivel de interés',
+      interesAyuda: 'Si aún no lo sabes, déjalo sin elegir.',
+      intro: 'Cuéntanos de tu empresa u organización y cómo te gustaría apoyar al equipo.',
+      mensaje: 'Mensaje',
+      mensajeAyuda: 'Por ejemplo, cómo te gustaría apoyar o qué dudas tienes.',
+      metaDescripcion: 'Escríbenos para patrocinar al equipo.',
+      organizacion: 'Empresa u organización',
+      sinPreferencia: 'Aún no lo sé',
+      titulo: 'Patrocina al equipo',
+    },
+  },
+  privacidad: {
+    titulo: 'Aviso de privacidad',
+    intro: 'Cómo tratamos los datos que nos envías en los formularios.',
+    vacio: 'El equipo todavía no ha publicado su aviso de privacidad.',
+    vacioContacto: 'Si tienes dudas sobre tus datos, escribe al correo de contacto del equipo:',
+    metaDescripcion: 'Aviso de privacidad del sitio del equipo.',
   },
   noEncontrada: {
     titulo: 'No encontramos esa página',
@@ -328,15 +449,12 @@ export const en: Diccionario = {
   cta: {
     titulo: 'Join the team',
     unirmeTitulo: 'I want to join',
-    unirmeTexto: 'Tell us what interests you and which area catches your eye.',
-    unirmeBoton: 'Write to join',
-    unirmeAsunto: 'I want to join the team',
+    unirmeTexto: 'Tell us what interests you and which area catches your eye with a short form.',
+    unirmeBoton: 'I want to join',
     patrocinarTitulo: 'I want to sponsor',
-    patrocinarTexto: 'If your company or business wants to support the team, write to us and we will go over the options.',
-    patrocinarBoton: 'Write to sponsor',
-    patrocinarAsunto: 'I want to sponsor the team',
+    patrocinarTexto: 'If your company or business wants to support the team, tell us in a short form and we will go over the options.',
+    patrocinarBoton: 'I want to sponsor',
     verNiveles: 'See sponsorship levels',
-    sinCorreo: 'We will publish a contact email soon.',
   },
   areas: {
     titulo: 'Areas',
@@ -368,8 +486,8 @@ export const en: Diccionario = {
     patrocinanosIntro: 'Sponsorship levels and what each one includes.',
     beneficios: 'Includes',
     sinBeneficios: 'Write to us to learn what this level includes.',
-    escribenos: 'Write to us at',
-    contactoSinCorreo: 'We will publish a contact email soon.',
+    escribenos: 'You can also write to',
+    botonFormulario: 'I want to sponsor',
     metaDescripcion: 'The team’s sponsors and how to support its work.',
   },
   robots: {
@@ -412,6 +530,71 @@ export const en: Diccionario = {
     tiktok: 'TikTok',
     youtube: 'YouTube',
     verMapa: 'View on the map',
+    enlaces: 'Get involved',
+    unete: 'Join the team',
+    patrocinanos: 'Sponsor us',
+    privacidad: 'Privacy notice',
+  },
+  formularios: {
+    avisoAbre: '(opens in a new tab)',
+    avisoCasilla: 'I have read the',
+    avisoEnlace: 'privacy notice',
+    correo: 'Email',
+    correoAyuda: 'We will only use it to reply to you.',
+    enviar: 'Send message',
+    enviando: 'Sending…',
+    errores: {
+      caducado: 'The form was open for too long. Wait a few seconds and try again; what you wrote is still here.',
+      corto: 'Write a little more (at least 10 characters).',
+      correo: 'Enter a valid email, for example name@example.com.',
+      largo: 'This is too long. Please shorten it.',
+      limite: 'Too many messages were sent from this connection. Please try again later.',
+      obligatorio: 'This field is required.',
+      opcion: 'Choose one of the options in the list.',
+      privacidad: 'You must confirm that you read the privacy notice.',
+      rapido: 'The form was sent very quickly. Wait a few seconds and try again.',
+      servidor: 'We could not save your message. Please try again in a few minutes.',
+      token: 'We could not verify the form. Please try again; what you wrote is still here.',
+    },
+    exitoOtro: 'Send another message',
+    exitoTexto: 'We received your message. The team will review it and reply to the email you gave us.',
+    exitoTitulo: 'Message sent',
+    interesAunNoSe: 'I am not sure yet',
+    mensaje: 'Message',
+    nombre: 'Name',
+    obligatorio: 'required',
+    opcional: 'optional',
+    resumenErrores: 'Please check these fields so the message can be sent:',
+    unete: {
+      interes: 'Area of interest',
+      interesAyuda: 'If you are not sure, choose "I am not sure yet"; we will help you decide.',
+      intro: 'Tell us who you are and what interests you. We only ask for what we need.',
+      mensaje: 'Message',
+      mensajeAyuda: 'For example, what you would like to learn or contribute to the team.',
+      metaDescripcion: 'Write to us to join the team.',
+      nombre: 'Your name',
+      privacidadMenores: 'If you are under 18, say so in your message and ask a parent or guardian to go over it with you. Do not write phone numbers, school or home address.',
+      titulo: 'Join the team',
+    },
+    patrocinio: {
+      contacto: 'Contact person name',
+      interes: 'Level of interest',
+      interesAyuda: 'If you do not know yet, leave it unselected.',
+      intro: 'Tell us about your company or organisation and how you would like to support the team.',
+      mensaje: 'Message',
+      mensajeAyuda: 'For example, how you would like to help or what questions you have.',
+      metaDescripcion: 'Write to us to sponsor the team.',
+      organizacion: 'Company or organisation',
+      sinPreferencia: 'I am not sure yet',
+      titulo: 'Sponsor the team',
+    },
+  },
+  privacidad: {
+    titulo: 'Privacy notice',
+    intro: 'How we handle the data you send us in the forms.',
+    vacio: 'The team has not published its privacy notice yet.',
+    vacioContacto: 'If you have questions about your data, write to the team contact email:',
+    metaDescripcion: 'Privacy notice of the team website.',
   },
   noEncontrada: {
     titulo: 'We could not find that page',
@@ -429,5 +612,8 @@ export const rutas = {
   areas: 'areas',
   herramientas: 'herramientas',
   patrocinadores: 'patrocinadores',
+  patrocinanos: 'patrocinanos',
+  privacidad: 'privacidad',
   robots: 'robots',
+  unete: 'unete',
 } as const

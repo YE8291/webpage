@@ -1,10 +1,10 @@
-# Yellow Experience 8291 — Sitio web
+# Golden Yellow Experience 8291 — Sitio web
 
-Sitio web público y bilingüe (español por defecto, inglés opcional) del equipo FRC Yellow Experience 8291, de Torreón, Coahuila, con un panel de administración pensado para personas que no programan.
+Sitio web público y bilingüe (español por defecto, inglés opcional) del equipo FRC Golden Yellow Experience 8291, de Torreón, Coahuila, con un panel de administración pensado para personas que no programan.
 
 Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 
-> **Estado: fase 3.** Ya existen la base del proyecto, los usuarios con roles, todo el modelo de contenido del panel y **las páginas públicas bilingües** (español e inglés): inicio, áreas, actividades, patrocinadores, robots y herramientas, con vista previa de borradores para el personal. Los formularios de contacto (unirse y patrocinar), el mapa del sitio, `robots.txt` y los datos estructurados llegan en la fase 4; mientras tanto, los llamados a la acción usan un enlace `mailto:` al correo configurado.
+> **Estado: fase 4.** Además de la base, los roles, el panel y las páginas públicas bilingües, ya existen **los formularios Únete y Patrocínanos con la colección Mensajes**, la página de privacidad, el mapa del sitio, `robots.txt`, los datos estructurados y las pruebas automáticas (`pnpm test`).
 >
 > La rama `master` conserva el sitio anterior; esta rama (`golden`) es la reconstrucción.
 
@@ -74,6 +74,7 @@ Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 | `pnpm build` | Compilación de producción |
 | `pnpm start` | Servidor de producción (requiere `build`) |
 | `pnpm typecheck` | Revisión de tipos con TypeScript |
+| `pnpm test` | Pruebas automáticas (ver [Pruebas](#pruebas)) |
 | `pnpm generate:types` | Regenera `src/payload-types.ts` |
 | `pnpm generate:importmap` | Regenera el mapa de importaciones del panel |
 | `pnpm payload` | CLI de Payload |
@@ -115,6 +116,50 @@ Todas existen en `/es/...` y `/en/...` con los mismos segmentos.
 
 En Áreas, Actividades, Robots y Página de inicio, el botón **Vista previa** del panel abre `/vista-previa?coleccion=...&slug=...&idioma=...`. Esa ruta exige una sesión del panel (administrador, editor o colaborador), activa el modo borrador de Next y redirige a la página pública real, construida solo desde la colección y el slug ya validados (nunca desde una dirección recibida). Se muestra una barra "Vista previa" con el enlace para salir (`/vista-previa/salir`). En modo borrador **cada petición vuelve a comprobar la sesión** antes de leer borradores: una cookie de borrador sin sesión válida no muestra nada. Los documentos en la papelera no se ven ni en la vista previa.
 
+## Formularios y mensajes (fase 4)
+
+Páginas `/es/unete`, `/en/unete`, `/es/patrocinanos`, `/en/patrocinanos` y `/es/privacidad`, `/en/privacidad`. Los botones de unirse y patrocinar del inicio y de Patrocinadores llevan a ellas; el correo de contacto sigue en el pie.
+
+- **Únete** pide solo: nombre, correo, área de interés (las áreas publicadas más "Aún no lo sé") y mensaje. A propósito **no** pide teléfono, edad, escuela ni domicilio, porque pueden escribir menores de edad. **Patrocínanos** pide empresa u organización, persona de contacto, correo, nivel de interés (opcional) y mensaje. Ambos exigen marcar que se leyó el aviso de privacidad.
+- **Los mensajes solo se guardan en el panel** (colección **Mensajes**, grupo Mensajes). El sitio no envía correos: hay que revisar el panel. El tablero muestra cuántos mensajes nuevos hay (solo a administradores y editores) y la lista tiene atajos para filtrar por estado.
+- **Permisos de Mensajes:** administrador y editor leen y cambian el **estado** (nuevo, leído, atendido) y las **notas internas**; solo el administrador borra; colaborador y público no tienen ningún acceso, tampoco por la API REST. Lo que escribió la persona es de solo lectura, y los mensajes no se pueden crear desde el panel ni por la API: solo el manejador del formulario en el servidor (`src/lib/envios.ts`) los crea.
+- El área o nivel elegido se guarda **como texto** (el nombre que tenía al enviarse), no como relación: borrar un área no rompe ni pierde el mensaje, y los mensajes no impiden borrar áreas.
+- **Aviso de privacidad:** se edita en Configuración, pestaña **Privacidad** (con versión en español e inglés). La migración y el contenido de ejemplo cargan un texto de **prueba marcado como pendiente de revisión por el equipo**; no es un texto legal. Reemplázalo antes de publicar. Si el campo se vacía, `/privacidad` muestra un aviso de que aún no está publicado (con el correo de contacto) y no falla.
+- **Validación y accesibilidad:** el servidor valida y limita la longitud de cada campo (nombre 100, empresa 150, correo 254, mensaje 10 a 2000 caracteres); los errores salen por campo, en el idioma de la página, con un resumen enlazado, y se conserva lo escrito. Funciona **sin JavaScript** (Server Actions con `useActionState`).
+- **Antispam sin servicios externos** (`src/lib/antispam.ts`): campo trampa oculto (si se llena, se responde "éxito" sin guardar); token firmado con la hora de carga (tiempo mínimo de 3 s, caduca a las 2 h); marca única por formulario cargado, de modo que un doble clic o una recarga **no duplican** el mensaje (se guarda solo su huella SHA-256, con índice único); y límite de **10 intentos por hora por IP**. Los límites viven en memoria del proceso (se reinician con el servidor y se liberan solos al pasar la hora).
+- **IP del visitante:** por defecto **no se lee ninguna cabecera** (son falsificables). Con `TRUSTED_PROXY_HEADER` se elige la cabecera de un proxy de confianza (`cf-connecting-ip` para Cloudflare Tunnel). Si la IP no se conoce, todos comparten un cupo global de 60 intentos por hora (no es un bloqueo permanente: se libera solo). La IP **no se guarda** en la base de datos ni en los registros, y los registros de error no llevan datos personales. Con Cloudflare Tunnel conviene que el servidor no sea accesible por otra vía (por ejemplo la red local), porque por ahí cualquiera podría enviar esa cabecera.
+
+### Server Actions detrás de un proxy o por IP local
+
+Next acepta un envío solo si el `Origin` coincide con el `Host` (o `X-Forwarded-Host`). Comprobado en la fase 4:
+
+- Acceso por una IP o nombre de la red local (`http://192.168.x.x:3000`): funciona sin configurar nada, siempre que el navegador y el servidor vean el mismo host.
+- Proxy que conserva el `Host` público (Cloudflare Tunnel lo hace por defecto) o que envía `X-Forwarded-Host`: funciona sin configurar nada.
+- Proxy que **cambia** el `Host` (por ejemplo a `localhost:3000`) sin enviar `X-Forwarded-Host`: el envío falla con error 500 ("Invalid Server Actions request" en el registro del servidor). Solución: definir `ALLOWED_ORIGINS=sitio.ejemplo.com` (host público, sin esquema) y **reiniciar** el servidor.
+
+## Buscadores y datos estructurados
+
+- `/sitemap.xml` y `/robots.txt` se generan en cada petición con lo **publicado**: sin borradores, sin papelera, sin `/admin`, `/api` ni `/vista-previa`, y sin `/herramientas` mientras ese interruptor esté apagado. Cada página aparece en español e inglés con sus alternativas `hreflang`.
+- Todas las páginas llevan `canonical`, `hreflang` (es, en y x-default), Open Graph y la URL absoluta se arma con `NEXT_PUBLIC_SERVER_URL`. Datos estructurados JSON-LD: **Organization** en el inicio y **Event** en las actividades que tienen título, fecha de inicio y lugar; el JSON se escapa (`<` como `\u003c`).
+- **Indexación bloqueada por defecto:** mientras `ALLOW_INDEXING` no sea `true`, `robots.txt` dice `Disallow: /`, el mapa del sitio va vacío y todas las páginas llevan `noindex, nofollow`. Actívala solo al publicar el sitio definitivo.
+
+## Pruebas
+
+```bash
+pnpm test
+```
+
+Usa `node:test` (sin dependencias nuevas; TypeScript se ejecuta con el `tsx` que ya trae Payload). Cubre los permisos por rol de Mensajes (incluida la API REST real), que los borradores, la papelera y las herramientas apagadas no sean públicos, el mapa del sitio, la validación y el antispam, los datos estructurados y las utilidades de color.
+
+Las pruebas con base de datos necesitan **una base PostgreSQL exclusiva para pruebas**, vacía y con nombre terminado en `_test`, indicada en `TEST_DATABASE_URL` (en `.env` o en el entorno):
+
+```bash
+createdb -h 127.0.0.1 -p 5433 -U yellow yellow_web_test
+TEST_DATABASE_URL=postgresql://yellow:...@127.0.0.1:5433/yellow_web_test pnpm test
+```
+
+Aplican las migraciones solas. **Se niegan a correr** si falta `TEST_DATABASE_URL`, si el nombre no termina en `_test`, si es la misma base que `DATABASE_URL` o si la base tiene contenido o usuarios que no sean de las pruebas; nunca leen `DATABASE_URL` para conectarse. Solo borran lo que ellas crean (todo lleva el prefijo `prueba-automatica`).
+
 ## Roles y permisos
 
 | Rol | Etiqueta | Qué puede hacer |
@@ -147,6 +192,7 @@ Detalles que conviene saber:
 | Contenido | Página de inicio (global) | Borradores y versiones |
 | Equipo | Divisiones, Áreas, Temporadas, Robots, Herramientas | Áreas, temporadas, robots y herramientas con borradores y papelera |
 | Patrocinio | Niveles de patrocinio, Patrocinadores | Niveles editables (inicial: Oro, Plata y Bronce) |
+| Mensajes | Mensajes | Solo administrador y editor; los envían los formularios públicos |
 | Configuración | Configuración del sitio (global), Usuarios | Solo administradores |
 
 - Todo el contenido está en español (por defecto) e inglés; lo que falte en inglés se muestra en español. Para guardar un texto obligatorio basta con escribirlo en español.
@@ -180,6 +226,7 @@ Las imágenes se guardan en disco en la carpeta indicada por la variable de ento
 │   └── copias-de-seguridad.md  Plan de copias de seguridad (pendiente)
 ├── media/                    Imágenes subidas (MEDIA_DIR; no se versiona)
 ├── next.config.ts
+├── test/                     Pruebas automáticas (pnpm test)
 ├── src/
 │   ├── access/               Funciones de control de acceso y roles
 │   ├── app/

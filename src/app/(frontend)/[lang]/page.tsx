@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { JsonLd } from '../../../components/JsonLd'
 import { Bumper } from '../../../components/Bumper'
 import { Imagen, Logotipo } from '../../../components/Imagen'
 import { tamanoNombre } from '../../../components/Patrocinador'
@@ -14,6 +15,8 @@ import {
   obtenerInicio,
   patrocinadoresPorNivel,
 } from '../../../lib/datos'
+import { env } from '../../../env'
+import { organizacionJsonLd } from '../../../lib/jsonld'
 import { metadatosPagina } from '../../../lib/metadatos'
 import { enlaceSeguro, ruta } from '../../../lib/url'
 
@@ -29,7 +32,7 @@ export async function generateMetadata({ params }: Props) {
     descripcion: inicio?.heroTexto ?? c?.lema,
     idioma: lang,
     imagen: inicio?.heroImagen,
-    titulo: c?.nombreEquipo ?? 'Yellow Experience 8291',
+    titulo: c?.nombreEquipo ?? 'Golden Yellow Experience 8291',
   })
 }
 
@@ -47,16 +50,28 @@ export default async function Inicio({ params }: Props) {
     mostrarPatrocinadores ? patrocinadoresPorNivel(lang, true) : Promise.resolve([]),
   ])
 
-  const nombre = c?.nombreEquipo ?? 'Yellow Experience 8291'
+  const nombre = c?.nombreEquipo ?? 'Golden Yellow Experience 8291'
   const numero = c?.numeroEquipo ?? 8291
-  const email = c?.email ?? null
   const heroImagen = esMedia(inicio?.heroImagen) && inicio.heroImagen.url ? inicio.heroImagen : null
   const botonURL = enlaceSeguro(inicio?.heroBotonURL)
   const cifras = (inicio?.cifras ?? []).filter((x) => x.valor && x.etiqueta)
   const hayQuienesSomos = Boolean(inicio?.quienesSomos?.trim()) || cifras.length > 0
 
+  const logoUrl = esMedia(c?.logo) && c.logo.url ? new URL(c.logo.url, env.serverURL).toString() : null
+
   return (
     <>
+      <JsonLd
+        datos={organizacionJsonLd({
+          descripcion: c?.lema,
+          direccion: c?.direccion,
+          email: c?.email,
+          logo: logoUrl,
+          nombre: nombre,
+          redes: c?.redes,
+          url: new URL(ruta(lang), env.serverURL).toString(),
+        })}
+      />
       <section className="hero superficie-primaria">
         <div className={`hero__rejilla${heroImagen ? ' hero__rejilla--con-foto' : ''}`}>
           <div className="hero__texto">
@@ -214,36 +229,25 @@ export default async function Inicio({ params }: Props) {
             <div>
               <h3>{t.cta.unirmeTitulo}</h3>
               <p>{t.cta.unirmeTexto}</p>
-              {email ? (
-                <p>
-                  <a
-                    className="boton"
-                    href={`mailto:${email}?subject=${encodeURIComponent(t.cta.unirmeAsunto)}`}
-                  >
-                    {t.cta.unirmeBoton}
-                  </a>
-                </p>
-              ) : null}
+              <p>
+                <Link className="boton" href={ruta(lang, 'unete')} prefetch={false}>
+                  {t.cta.unirmeBoton}
+                </Link>
+              </p>
             </div>
             <div>
               <h3>{t.cta.patrocinarTitulo}</h3>
               <p>{t.cta.patrocinarTexto}</p>
               <p className="cta__acciones">
-                {email ? (
-                  <a
-                    className="boton"
-                    href={`mailto:${email}?subject=${encodeURIComponent(t.cta.patrocinarAsunto)}`}
-                  >
-                    {t.cta.patrocinarBoton}
-                  </a>
-                ) : null}
+                <Link className="boton" href={ruta(lang, 'patrocinanos')} prefetch={false}>
+                  {t.cta.patrocinarBoton}
+                </Link>
                 <Link className="enlace-flecha" href={`${ruta(lang, 'patrocinadores')}#patrocinanos`} prefetch={false}>
                   {t.cta.verNiveles}
                 </Link>
               </p>
             </div>
           </div>
-          {!email ? <p className="cta__nota">{t.cta.sinCorreo}</p> : null}
         </div>
       </section>
     </>

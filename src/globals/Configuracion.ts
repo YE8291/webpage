@@ -4,6 +4,7 @@ import { esAdmin } from '../access'
 import { campoColor } from '../fields/color'
 import { t } from '../fields/etiquetas'
 import { campoImagen } from '../fields/imagenes'
+import { campoTextoEnriquecido } from '../fields/textoEnriquecido'
 import { campoURL } from '../fields/url'
 
 export const Configuracion: GlobalConfig = {
@@ -131,6 +132,19 @@ export const Configuracion: GlobalConfig = {
               ],
               label: t('Redes sociales', 'Social media'),
             },
+          ],
+        },
+        {
+          label: t('Privacidad', 'Privacy'),
+          fields: [
+            campoTextoEnriquecido({
+              descripcion: t(
+                'Texto de la página /privacidad, que enlazan los formularios Únete y Patrocínanos. Es información pública. Si queda vacío, la página avisa que el aviso aún no está publicado.',
+                'Text of the /privacidad page, linked from the Join and Sponsor forms. It is public information. If empty, the page says the notice is not published yet.',
+              ),
+              etiqueta: t('Aviso de privacidad', 'Privacy notice'),
+              name: 'avisoPrivacidad',
+            }),
           ],
         },
         {

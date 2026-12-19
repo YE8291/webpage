@@ -11,6 +11,7 @@ import { Areas } from './collections/Areas'
 import { Divisiones } from './collections/Divisiones'
 import { Herramientas } from './collections/Herramientas'
 import { Media, tamanoMaximoBytes } from './collections/Media'
+import { Mensajes } from './collections/Mensajes'
 import { NivelesPatrocinio } from './collections/NivelesPatrocinio'
 import { Patrocinadores } from './collections/Patrocinadores'
 import { Robots } from './collections/Robots'
@@ -30,8 +31,11 @@ const origenes = useSecureCookies ? [env.serverURL] : []
 
 export default buildConfig({
   admin: {
+    components: {
+      beforeDashboard: ['/components/admin/MensajesNuevos#MensajesNuevos'],
+    },
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: ' - Yellow Experience 8291' },
+    meta: { titleSuffix: ' - Golden Yellow Experience 8291' },
     user: Users.slug,
   },
   collections: [
@@ -45,6 +49,7 @@ export default buildConfig({
     Temporadas,
     Robots,
     Herramientas,
+    Mensajes,
   ],
   cors: origenes,
   csrf: origenes,

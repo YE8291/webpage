@@ -1,0 +1,35 @@
+// Mensajes de los formularios: aviso del tablero y atajos de la lista.
+.mensajes-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-left-width: 6px;
+  border-radius: 4px;
+  background: var(--theme-elevation-50);
+
+  &--hay {
+    border-left-color: var(--theme-warning-500, #d9a300);
+    background: var(--theme-warning-50, var(--theme-elevation-50));
+  }
+
+  a {
+    margin-left: auto;
+    font-weight: 700;
+  }
+}
+
+.mensajes-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-inline: var(--gutter-h, 3.75rem);
+
+  a {
+    font-weight: 600;
+  }
+}

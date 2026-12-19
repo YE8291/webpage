@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { idiomas, type Idioma } from '../i18n/diccionario'
 import type { Media } from '../payload-types'
 import { esImagenUtil } from '../components/Imagen'
+import { env } from '../env'
 import { obtenerConfiguracion, usuarioVistaPrevia } from './datos'
 
 type Entrada = {
@@ -28,7 +29,7 @@ export async function metadatosPagina({
   titulo,
 }: Entrada): Promise<Metadata> {
   const [configuracion, borrador] = await Promise.all([obtenerConfiguracion(idioma), usuarioVistaPrevia()])
-  const nombre = configuracion?.nombreEquipo ?? 'Yellow Experience 8291'
+  const nombre = configuracion?.nombreEquipo ?? 'Golden Yellow Experience 8291'
   const url = `/${idioma}${camino}`
   const languages: Record<string, string> = Object.fromEntries(
     idiomas.map((i) => [i, `/${i}${camino}`]),
@@ -58,7 +59,8 @@ export async function metadatosPagina({
       type: 'website',
       url,
     },
-    robots: borrador ? { follow: false, index: false } : undefined,
+    // Sin ALLOW_INDEXING=true (sitio de prueba) y en la vista previa no se indexa nada.
+    robots: borrador || !env.indexacionPermitida ? { follow: false, index: false } : undefined,
     title: absoluto ? { absolute: titulo } : titulo,
   }
 }

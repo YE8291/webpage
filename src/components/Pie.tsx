@@ -1,13 +1,15 @@
+import Link from 'next/link'
+
 import { textos, type Idioma } from '../i18n/diccionario'
 import { esMedia, obtenerConfiguracion } from '../lib/datos'
-import { enlaceSeguro } from '../lib/url'
+import { enlaceSeguro, ruta } from '../lib/url'
 import { fuenteLogo } from './Imagen'
 import { Bumper } from './Bumper'
 
 export async function Pie({ idioma }: { idioma: Idioma }) {
   const t = textos(idioma)
   const c = await obtenerConfiguracion(idioma)
-  const nombre = c?.nombreEquipo ?? 'Yellow Experience 8291'
+  const nombre = c?.nombreEquipo ?? 'Golden Yellow Experience 8291'
   const numero = c?.numeroEquipo ?? 8291
   const logo = esMedia(c?.logo) && c.logo.url ? c.logo : null
   const fuente = logo ? fuenteLogo(logo) : null
@@ -36,6 +38,27 @@ export async function Pie({ idioma }: { idioma: Idioma }) {
           )}
           <p className="pie__nombre">{nombre}</p>
           {c?.lema ? <p className="pie__lema">{c.lema}</p> : null}
+        </div>
+
+        <div>
+          <h2 className="pie__titulo">{t.pie.enlaces}</h2>
+          <ul className="pie__enlaces">
+            <li>
+              <Link href={ruta(idioma, 'unete')} prefetch={false}>
+                {t.pie.unete}
+              </Link>
+            </li>
+            <li>
+              <Link href={ruta(idioma, 'patrocinanos')} prefetch={false}>
+                {t.pie.patrocinanos}
+              </Link>
+            </li>
+            <li>
+              <Link href={ruta(idioma, 'privacidad')} prefetch={false}>
+                {t.pie.privacidad}
+              </Link>
+            </li>
+          </ul>
         </div>
 
         {c?.email || c?.direccion ? (

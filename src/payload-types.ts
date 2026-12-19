@@ -77,6 +77,7 @@ export interface Config {
     temporadas: Temporada;
     robots: Robot;
     herramientas: Herramienta;
+    mensajes: Mensaje;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -94,6 +95,7 @@ export interface Config {
     temporadas: TemporadasSelect<false> | TemporadasSelect<true>;
     robots: RobotsSelect<false> | RobotsSelect<true>;
     herramientas: HerramientasSelect<false> | HerramientasSelect<true>;
+    mensajes: MensajesSelect<false> | MensajesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -599,6 +601,37 @@ export interface Herramienta {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Messages from the Join and Sponsor forms. Here you change their status and write internal notes; what the person sent cannot be edited. The site does not send emails: check this panel.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mensajes".
+ */
+export interface Mensaje {
+  id: number;
+  estado: 'nuevo' | 'leido' | 'atendido';
+  /**
+   * Internal team notes. They are not shown on the site.
+   */
+  notas?: string | null;
+  titulo?: string | null;
+  tipo: 'unete' | 'patrocinio';
+  /**
+   * For sponsorship, the contact person.
+   */
+  nombre: string;
+  correo: string;
+  organizacion?: string | null;
+  /**
+   * Area (Join) or sponsorship level, with the name it had when sent. Empty if the person did not choose.
+   */
+  interes?: string | null;
+  mensaje: string;
+  idioma: 'es' | 'en';
+  huellaEnvio?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -661,6 +694,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'herramientas';
         value: number | Herramienta;
+      } | null)
+    | ({
+        relationTo: 'mensajes';
+        value: number | Mensaje;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -948,6 +985,25 @@ export interface HerramientasSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mensajes_select".
+ */
+export interface MensajesSelect<T extends boolean = true> {
+  estado?: T;
+  notas?: T;
+  titulo?: T;
+  tipo?: T;
+  nombre?: T;
+  correo?: T;
+  organizacion?: T;
+  interes?: T;
+  mensaje?: T;
+  idioma?: T;
+  huellaEnvio?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1102,6 +1158,24 @@ export interface Configuracion {
     youtube?: string | null;
   };
   /**
+   * Text of the /privacidad page, linked from the Join and Sponsor forms. It is public information. If empty, the page says the notice is not published yet.
+   */
+  avisoPrivacidad?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Turns on the Tools section on the public site. While off, nobody outside the panel can see the tools.
    */
   mostrarHerramientas?: boolean | null;
@@ -1157,6 +1231,7 @@ export interface ConfiguracionSelect<T extends boolean = true> {
         tiktok?: T;
         youtube?: T;
       };
+  avisoPrivacidad?: T;
   mostrarHerramientas?: T;
   updatedAt?: T;
   createdAt?: T;

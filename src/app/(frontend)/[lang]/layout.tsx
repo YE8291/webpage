@@ -23,12 +23,13 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   const { lang } = await params
   if (!esIdioma(lang)) return {}
   const c = await obtenerConfiguracion(lang)
-  const nombre = c?.nombreEquipo ?? 'Yellow Experience 8291'
+  const nombre = c?.nombreEquipo ?? 'Golden Yellow Experience 8291'
   const icono = esMedia(c?.favicon) ? c.favicon.url : null
   return {
     applicationName: nombre,
     icons: icono ? { apple: icono, icon: icono } : undefined,
     metadataBase: new URL(env.serverURL),
+    robots: env.indexacionPermitida ? undefined : { follow: false, index: false },
     title: { default: nombre, template: `%s | ${nombre}` },
   }
 }
