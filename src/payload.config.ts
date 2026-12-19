@@ -6,9 +6,14 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Users } from './collections/Users'
-import { env } from './env'
+import { env, useSecureCookies } from './env'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// Payload valida la cookie de sesión con Origin o Sec-Fetch-Site, pero los navegadores no envían
+// Sec-Fetch-Site por HTTP hacia una IP y el inicio de sesión se repetiría sin fin. Por eso la lista
+// de orígenes (y serverURL, que Payload le agrega) solo se usa con HTTPS. Con HTTP queda SameSite=Lax.
+const origenes = useSecureCookies ? [env.serverURL] : []
 
 export default buildConfig({
   admin: {
@@ -17,8 +22,8 @@ export default buildConfig({
     user: Users.slug,
   },
   collections: [Users],
-  cors: [env.serverURL],
-  csrf: [env.serverURL],
+  cors: origenes,
+  csrf: origenes,
   db: postgresAdapter({
     pool: { connectionString: env.databaseURL },
     push: false,
@@ -37,7 +42,7 @@ export default buildConfig({
     ],
   },
   secret: env.payloadSecret,
-  serverURL: env.serverURL,
+  serverURL: useSecureCookies ? env.serverURL : '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
