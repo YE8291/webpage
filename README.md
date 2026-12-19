@@ -4,7 +4,7 @@ Sitio web público y bilingüe (español por defecto, inglés opcional) del equi
 
 Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 
-> **Estado: fase 2.** Ya existen la base del proyecto, los usuarios con roles y todo el modelo de contenido del panel de administración (divisiones, áreas, actividades, patrocinadores, temporadas, robots, herramientas, imágenes, página de inicio y configuración) con permisos, borradores, papelera y contenido de ejemplo. La página pública sigue siendo provisional ("sitio en construcción"): las páginas públicas llegan en la fase 3.
+> **Estado: fase 3.** Ya existen la base del proyecto, los usuarios con roles, todo el modelo de contenido del panel y **las páginas públicas bilingües** (español e inglés): inicio, áreas, actividades, patrocinadores, robots y herramientas, con vista previa de borradores para el personal. Los formularios de contacto (unirse y patrocinar), el mapa del sitio, `robots.txt` y los datos estructurados llegan en la fase 4; mientras tanto, los llamados a la acción usan un enlace `mailto:` al correo configurado.
 >
 > La rama `master` conserva el sitio anterior; esta rama (`golden`) es la reconstrucción.
 
@@ -83,6 +83,38 @@ Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 
 Ejecuta `pnpm generate:types` cada vez que cambies colecciones o campos. El proyecto usa migraciones (`push` desactivado): cada cambio en el esquema requiere `pnpm migrate:create <nombre>` y después `pnpm migrate`.
 
+## Sitio público (fase 3)
+
+### Rutas
+
+Todas existen en `/es/...` y `/en/...` con los mismos segmentos.
+
+| Ruta | Contenido |
+| --- | --- |
+| `/` | Redirige a `/es` o `/en`: primero la elección guardada (cookie `idioma`, se guarda al usar el selector), luego `Accept-Language` y, si nada coincide, español |
+| `/es`, `/en` | Inicio: portada, quiénes somos y cifras, divisiones con sus áreas, próximas actividades, patrocinadores destacados y cierre para unirse o patrocinar. Las secciones vacías o apagadas en Inicio no se muestran |
+| `/areas`, `/areas/[slug]` | Áreas agrupadas por división; detalle con qué hace, descripción y galería |
+| `/actividades`, `/actividades/[slug]` | Próximas y pasadas por separado; detalle con fecha, lugar, mapa, costo, descripción y galería. Horas en `America/Monterrey`. Una actividad pasa a "pasada" al terminar (o, sin fecha de fin, al terminar el día en que empieza) |
+| `/patrocinadores` | Por nivel, con tamaño según el nivel, y la sección "Patrocínanos" con los beneficios y el correo |
+| `/robots`, `/robots/[slug]` | Temporadas (la más reciente primero) con resultados, premios y robots; detalle con especificaciones, video (enlace o YouTube sin cookies, que se carga solo al pedirlo) y galería |
+| `/herramientas` | Solo existe (y aparece en el menú, como desplegable) con **Mostrar la sección de herramientas** activado; si no, da 404 |
+| cualquier otra | 404 localizado con estado 404 |
+
+### Cómo está hecho
+
+- Componentes de servidor con la API local de Payload. **Siempre con `overrideAccess: false`** y sin usuario (salvo en la vista previa): así los borradores, la papelera y las herramientas apagadas nunca llegan al público. Todas las consultas están en `src/lib/datos.ts`, con `cache()` de React para no repetirlas en una misma petición.
+- Las páginas se generan en cada petición (`force-dynamic`): un cambio publicado en el panel se ve de inmediato, y `pnpm build` no necesita base de datos.
+- `src/proxy.ts` decide el idioma de `/` y reescribe las rutas sin idioma a un 404 localizado.
+- Textos de la interfaz: `src/i18n/diccionario.ts` (un diccionario tipado por idioma).
+- Diseño: `src/app/(frontend)/tokens.css` (todos los valores del diseño) y `sitio.css`. Los colores primario, de fondo y de texto salen de Configuración; el color de texto sobre el primario (negro o blanco) se calcula por contraste en `src/lib/color.ts`, y un texto ilegible sobre el fondo se corrige automáticamente. Tipografía: Archivo variable (`@fontsource-variable/archivo`, con eje de ancho), servida desde el propio sitio.
+- El número del equipo aparece como el bumper de un robot solo en la portada y como logotipo de texto en el encabezado; si se sube un logotipo en Configuración, lo reemplaza en el encabezado y el pie.
+- Imágenes: `<img>` con `srcset` a partir de los tamaños que genera Payload (sin el optimizador de Next).
+- Los textos en inglés que falten se muestran en español, pero **no** se marcan con `lang="es"`.
+
+### Vista previa para el personal
+
+En Áreas, Actividades, Robots y Página de inicio, el botón **Vista previa** del panel abre `/vista-previa?coleccion=...&slug=...&idioma=...`. Esa ruta exige una sesión del panel (administrador, editor o colaborador), activa el modo borrador de Next y redirige a la página pública real, construida solo desde la colección y el slug ya validados (nunca desde una dirección recibida). Se muestra una barra "Vista previa" con el enlace para salir (`/vista-previa/salir`). En modo borrador **cada petición vuelve a comprobar la sesión** antes de leer borradores: una cookie de borrador sin sesión válida no muestra nada. Los documentos en la papelera no se ven ni en la vista previa.
+
 ## Roles y permisos
 
 | Rol | Etiqueta | Qué puede hacer |
@@ -151,14 +183,18 @@ Las imágenes se guardan en disco en la carpeta indicada por la variable de ento
 ├── src/
 │   ├── access/               Funciones de control de acceso y roles
 │   ├── app/
-│   │   ├── (frontend)/       Sitio público (provisional hasta la fase 3)
+│   │   ├── (frontend)/       Sitio público: [lang]/ (páginas), vista-previa/, tokens.css y sitio.css
 │   │   └── (payload)/        Panel de administración y API REST de Payload
+│   ├── components/           Piezas del sitio público (cabecera, menú, pie, imágenes...)
 │   ├── collections/          Colecciones de Payload (Users, Media, Areas, Actividades...)
 │   ├── fields/               Campos reutilizables (slug, URL, color, texto con formato...)
 │   ├── globals/              Globales: Inicio y Configuración
+│   ├── i18n/                 Diccionarios es/en del sitio público
+│   ├── lib/                  Consultas (datos.ts), colores, fechas, metadatos y vista previa
 │   ├── hooks/                Ganchos: colaboradores solo borrador, bloqueo de borrado en uso
 │   ├── migrations/           Migraciones de la base de datos (generadas)
 │   ├── seed/                 Contenido de ejemplo (pnpm seed)
+│   ├── proxy.ts              Idioma de "/" y 404 localizado
 │   ├── env.ts                Lectura y validación de variables de entorno
 │   └── payload.config.ts     Configuración de Payload
 └── .env.example              Plantilla de variables de entorno

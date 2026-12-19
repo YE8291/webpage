@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { urlVistaPrevia } from '../lib/vistaPrevia'
 
 import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
@@ -21,6 +22,7 @@ export const Robots: CollectionConfig = {
       'The robots the team has built, one per season.',
     ),
     group: t('Equipo', 'Team'),
+    preview: (doc, { locale }) => urlVistaPrevia('robots', doc?.slug as string | undefined, String(locale ?? 'es')),
     useAsTitle: 'nombre',
   },
   access: accesoContenido,

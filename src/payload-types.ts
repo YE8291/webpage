@@ -326,11 +326,11 @@ export interface Actividade {
    */
   resumen: string;
   /**
-   * When it starts.
+   * When it starts. Enter the time in your device’s local time (if you are in Torreón, Torreón time); the site always shows it in Torreón time.
    */
   fechaInicio: string;
   /**
-   * Optional. Leave empty if it is a single moment. It cannot be before the start.
+   * Optional. Leave empty if it is a single moment. It cannot be before the start. Enter the time in your device’s local time.
    */
   fechaFin?: string | null;
   /**

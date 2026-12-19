@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { urlVistaPrevia } from '../lib/vistaPrevia'
 
 import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
@@ -20,6 +21,7 @@ export const Areas: CollectionConfig = {
       'Each area is a working group of the team (for example, Design or Communication).',
     ),
     group: t('Equipo', 'Team'),
+    preview: (doc, { locale }) => urlVistaPrevia('areas', doc?.slug as string | undefined, String(locale ?? 'es')),
     useAsTitle: 'nombre',
   },
   access: accesoContenido,

@@ -1,5 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
+import { urlVistaPrevia } from '../lib/vistaPrevia'
 
 import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
@@ -46,6 +47,7 @@ export const Actividades: CollectionConfig = {
       'Events, tournaments, workshops and other team activities, past and upcoming.',
     ),
     group: t('Contenido', 'Content'),
+    preview: (doc, { locale }) => urlVistaPrevia('actividades', doc?.slug as string | undefined, String(locale ?? 'es')),
     useAsTitle: 'titulo',
   },
   access: accesoContenido,
@@ -94,7 +96,10 @@ export const Actividades: CollectionConfig = {
                   type: 'date',
                   admin: {
                     date: { pickerAppearance: 'dayAndTime' },
-                    description: t('Cuándo empieza.', 'When it starts.'),
+                    description: t(
+                      'Cuándo empieza. Escribe la hora en el horario local de tu dispositivo (si estás en Torreón, la hora de Torreón); el sitio la muestra siempre en hora de Torreón.',
+                      'When it starts. Enter the time in your device’s local time (if you are in Torreón, Torreón time); the site always shows it in Torreón time.',
+                    ),
                   },
                   label: t('Fecha de inicio', 'Start date'),
                   required: true,
@@ -105,8 +110,8 @@ export const Actividades: CollectionConfig = {
                   admin: {
                     date: { pickerAppearance: 'dayAndTime' },
                     description: t(
-                      'Opcional. Déjala vacía si dura un solo momento. No puede ser anterior al inicio.',
-                      'Optional. Leave empty if it is a single moment. It cannot be before the start.',
+                      'Opcional. Déjala vacía si dura un solo momento. No puede ser anterior al inicio. La hora se escribe en el horario local de tu dispositivo.',
+                      'Optional. Leave empty if it is a single moment. It cannot be before the start. Enter the time in your device’s local time.',
                     ),
                   },
                   label: t('Fecha de fin', 'End date'),

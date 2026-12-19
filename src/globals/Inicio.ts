@@ -6,6 +6,7 @@ import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { campoImagen } from '../fields/imagenes'
 import { campoURL } from '../fields/url'
+import { urlVistaPrevia } from '../lib/vistaPrevia'
 import { impedirPublicarColaborador, soloBorradorColaboradorGlobal } from '../hooks/soloBorrador'
 
 
@@ -18,6 +19,7 @@ export const Inicio: GlobalConfig = {
       'Texts and images of the site’s main page.',
     ),
     group: t('Contenido', 'Content'),
+    preview: (_doc, { locale }) => urlVistaPrevia('inicio', null, String(locale ?? 'es')),
   },
   access: {
     read: ({ req: { user } }) => {

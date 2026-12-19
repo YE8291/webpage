@@ -19,6 +19,7 @@ import {
   type PayloadRequest,
 } from 'payload'
 
+import { inicioDelDia } from '../lib/fecha'
 import config from '../payload.config'
 import { crearImagen, type FormaImagen } from './imagenes'
 import { textoEnriquecido } from './lexical'
@@ -227,8 +228,8 @@ async function sembrar() {
       { dias: 45, duracionDias: 3, en: 'Sample competition (upcoming)', es: 'Competencia de prueba (próxima)' },
     ]
     for (const [i, act] of actividades.entries()) {
-      const inicio = new Date(ahora + act.dias * DIA)
-      inicio.setHours(10, 0, 0, 0)
+      // 10:00 hora de Torreón (America/Monterrey), no la hora del servidor.
+      const inicio = new Date(inicioDelDia(new Date(ahora + act.dias * DIA)).getTime() + 10 * 60 * 60 * 1000)
       const fin = new Date(inicio.getTime() + act.duracionDias * DIA)
       const doc = await payload.create({
         ...base,
