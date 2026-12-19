@@ -5,7 +5,7 @@
 ## Qué se respalda
 
 1. **Base de datos PostgreSQL**: contiene usuarios, patrocinadores, actividades, áreas y todo el contenido editable.
-2. **Archivos subidos (medios)**: fotografías y logotipos que se carguen desde el panel (carpeta `media/` o la que se configure en la fase correspondiente).
+2. **Archivos subidos (medios)**: fotografías y logotipos que se carguen desde el panel (la carpeta indicada por `MEDIA_DIR`; por defecto `media/`).
 3. **Archivo `.env`**: contiene secretos (`PAYLOAD_SECRET`, contraseña de la base de datos). Se guarda **por separado y de forma segura** (por ejemplo, en un gestor de contraseñas con acceso limitado), nunca junto con las copias de la base de datos ni en el repositorio. Sin `PAYLOAD_SECRET` original las sesiones existentes dejan de ser válidas, por lo que conviene conservarlo.
 
 El código fuente ya está respaldado en Git y no forma parte de este plan.

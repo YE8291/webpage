@@ -1,3 +1,5 @@
+import path from 'path'
+
 function required(name: string): string {
   const value = process.env[name]?.trim()
   if (!value) {
@@ -18,8 +20,14 @@ function parseServerURL(value: string): string {
   }
 }
 
+// Carpeta donde se guardan las imágenes subidas. Por defecto ./media (relativa a donde se ejecuta el servidor).
+function parseMediaDir(): string {
+  return path.resolve(process.env.MEDIA_DIR?.trim() || './media')
+}
+
 export const env = {
   databaseURL: required('DATABASE_URL'),
+  mediaDir: parseMediaDir(),
   payloadSecret: required('PAYLOAD_SECRET'),
   serverURL: parseServerURL(required('NEXT_PUBLIC_SERVER_URL')),
 }

@@ -3,10 +3,23 @@ import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
 import path from 'path'
 import { buildConfig } from 'payload'
+import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Actividades } from './collections/Actividades'
+import { Areas } from './collections/Areas'
+import { Divisiones } from './collections/Divisiones'
+import { Herramientas } from './collections/Herramientas'
+import { Media, tamanoMaximoBytes } from './collections/Media'
+import { NivelesPatrocinio } from './collections/NivelesPatrocinio'
+import { Patrocinadores } from './collections/Patrocinadores'
+import { Robots } from './collections/Robots'
+import { Temporadas } from './collections/Temporadas'
 import { Users } from './collections/Users'
 import { env, useSecureCookies } from './env'
+import { editorTexto } from './fields/textoEnriquecido'
+import { Configuracion } from './globals/Configuracion'
+import { Inicio } from './globals/Inicio'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -21,13 +34,26 @@ export default buildConfig({
     meta: { titleSuffix: ' - Yellow Experience 8291' },
     user: Users.slug,
   },
-  collections: [Users],
+  collections: [
+    Users,
+    Media,
+    Divisiones,
+    Areas,
+    Actividades,
+    NivelesPatrocinio,
+    Patrocinadores,
+    Temporadas,
+    Robots,
+    Herramientas,
+  ],
   cors: origenes,
   csrf: origenes,
+  editor: editorTexto,
   db: postgresAdapter({
     pool: { connectionString: env.databaseURL },
     push: false,
   }),
+  globals: [Inicio, Configuracion],
   graphQL: { disable: true },
   i18n: {
     fallbackLanguage: 'es',
@@ -42,7 +68,9 @@ export default buildConfig({
     ],
   },
   secret: env.payloadSecret,
+  sharp,
   serverURL: useSecureCookies ? env.serverURL : '',
+  upload: { limits: { fileSize: tamanoMaximoBytes } },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

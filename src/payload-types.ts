@@ -68,6 +68,15 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    media: Media;
+    divisiones: Divisione;
+    areas: Area;
+    actividades: Actividade;
+    'niveles-patrocinio': NivelesPatrocinio;
+    patrocinadores: Patrocinadore;
+    temporadas: Temporada;
+    robots: Robot;
+    herramientas: Herramienta;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,6 +85,15 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    divisiones: DivisionesSelect<false> | DivisionesSelect<true>;
+    areas: AreasSelect<false> | AreasSelect<true>;
+    actividades: ActividadesSelect<false> | ActividadesSelect<true>;
+    'niveles-patrocinio': NivelesPatrocinioSelect<false> | NivelesPatrocinioSelect<true>;
+    patrocinadores: PatrocinadoresSelect<false> | PatrocinadoresSelect<true>;
+    temporadas: TemporadasSelect<false> | TemporadasSelect<true>;
+    robots: RobotsSelect<false> | RobotsSelect<true>;
+    herramientas: HerramientasSelect<false> | HerramientasSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -85,8 +103,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('es' | 'en') | ('es' | 'en')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    inicio: Inicio;
+    configuracion: Configuracion;
+  };
+  globalsSelect: {
+    inicio: InicioSelect<false> | InicioSelect<true>;
+    configuracion: ConfiguracionSelect<false> | ConfiguracionSelect<true>;
+  };
   locale: 'es' | 'en';
   widgets: {
     collections: CollectionsWidget;
@@ -144,6 +168,437 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Photos and logos used on the site. Allowed formats: JPG, PNG, WebP and AVIF, up to 10 MB.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image in one sentence, for people who cannot see it (accessibility). Example: "Team celebrating in the pit".
+   */
+  alt: string;
+  /**
+   * Tick this box if one or more people can be seen in the image.
+   */
+  aparecenPersonas?: boolean | null;
+  /**
+   * Required: I confirm I have permission to publish this photo. If minors appear, the permission must come from a parent or guardian.
+   */
+  autorizacionConfirmada?: boolean | null;
+  subidoPor?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Divisions group the team areas (for example, Administration or Engineering). You can create, rename and reorder divisions when the team restructures.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "divisiones".
+ */
+export interface Divisione {
+  id: number;
+  nombre: string;
+  /**
+   * Short sentence explaining what this division does.
+   */
+  descripcion?: string | null;
+  /**
+   * Lower numbers appear first (1, 2, 3...).
+   */
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Each area is a working group of the team (for example, Design or Communication).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "areas".
+ */
+export interface Area {
+  id: number;
+  nombre: string;
+  /**
+   * Division this area belongs to.
+   */
+  division: number | Divisione;
+  /**
+   * One or two sentences shown on cards and lists.
+   */
+  resumen: string;
+  /**
+   * Formatted text: headings, bold, italic, lists and links.
+   */
+  descripcion?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * One line per activity. Example: "Design the robot chassis".
+   */
+  actividadesQueRealiza?:
+    | {
+        texto: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Choose an image from the library or upload a new one.
+   */
+  portada?: (number | null) | Media;
+  /**
+   * Additional images. You can choose several and drag them to change the order.
+   */
+  galeria?: (number | Media)[] | null;
+  /**
+   * The last part of the web address. It is created from the Spanish name; you can change it (lowercase letters, numbers and hyphens only). It cannot be repeated.
+   */
+  slug?: string | null;
+  /**
+   * Lower numbers appear first (1, 2, 3...).
+   */
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Events, tournaments, workshops and other team activities, past and upcoming.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "actividades".
+ */
+export interface Actividade {
+  id: number;
+  titulo: string;
+  /**
+   * One or two sentences shown on cards and lists.
+   */
+  resumen: string;
+  /**
+   * When it starts.
+   */
+  fechaInicio: string;
+  /**
+   * Optional. Leave empty if it is a single moment. It cannot be before the start.
+   */
+  fechaFin?: string | null;
+  /**
+   * Venue name and city. Example: "Bateil gymnasium, Torreón".
+   */
+  lugar?: string | null;
+  /**
+   * Optional. Google Maps (or other map) link to the place.
+   */
+  mapaURL?: string | null;
+  /**
+   * Optional. Free text. Example: "Free" or "$50 per person".
+   */
+  costo?: string | null;
+  /**
+   * Formatted text: headings, bold, italic, lists and links.
+   */
+  descripcion?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Choose an image from the library or upload a new one.
+   */
+  portada?: (number | null) | Media;
+  /**
+   * Additional images. You can choose several and drag them to change the order.
+   */
+  galeria?: (number | Media)[] | null;
+  /**
+   * The last part of the web address. It is created from the Spanish name; you can change it (lowercase letters, numbers and hyphens only). It cannot be repeated.
+   */
+  slug?: string | null;
+  /**
+   * Featured activities can be shown in special places on the site.
+   */
+  destacada?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Levels group the sponsors (for example, Gold, Silver and Bronze). You can add, rename and reorder levels.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "niveles-patrocinio".
+ */
+export interface NivelesPatrocinio {
+  id: number;
+  nombre: string;
+  /**
+   * Lower numbers appear first: 1 for the highest level.
+   */
+  orden?: number | null;
+  /**
+   * Level colour in hexadecimal format, for example #D4AF37 (gold).
+   */
+  color?: string | null;
+  /**
+   * List of what a sponsor at this level receives.
+   */
+  beneficios?:
+    | {
+        texto: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Companies and institutions that support the team.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "patrocinadores".
+ */
+export interface Patrocinadore {
+  id: number;
+  nombre: string;
+  /**
+   * Sponsorship level (for example, Gold, Silver or Bronze).
+   */
+  nivel: number | NivelesPatrocinio;
+  /**
+   * Sponsor logo. An image with a transparent background (PNG or WebP) works best.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Optional. One or two sentences about the sponsor.
+   */
+  descripcion?: string | null;
+  /**
+   * Full address, for example https://www.example.com
+   */
+  sitioWeb?: string | null;
+  /**
+   * Full address, for example https://www.example.com
+   */
+  facebook?: string | null;
+  /**
+   * Full address, for example https://www.example.com
+   */
+  instagram?: string | null;
+  /**
+   * Optional. Digits, spaces, + - and parentheses only. Example: +52 871 000 0000
+   */
+  telefono?: string | null;
+  /**
+   * Featured sponsors can be shown on the home page.
+   */
+  destacado?: boolean | null;
+  /**
+   * Lower numbers appear first (1, 2, 3...).
+   */
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The team’s history year by year: the game, results and awards.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "temporadas".
+ */
+export interface Temporada {
+  id: number;
+  titulo?: string | null;
+  /**
+   * Season year, for example 2026. It cannot be repeated.
+   */
+  anio: number;
+  /**
+   * Official name of that season’s game.
+   */
+  nombreJuego?: string | null;
+  /**
+   * What happened during the season, in a few sentences.
+   */
+  resumen?: string | null;
+  /**
+   * One row per event the team took part in.
+   */
+  resultados?:
+    | {
+        evento: string;
+        /**
+         * How the team did at that event.
+         */
+        resultado: string;
+        id?: string | null;
+      }[]
+    | null;
+  premios?:
+    | {
+        nombre: string;
+        evento?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The robots the team has built, one per season.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "robots".
+ */
+export interface Robot {
+  id: number;
+  nombre: string;
+  /**
+   * Season in which this robot competed.
+   */
+  temporada: number | Temporada;
+  /**
+   * Formatted text: headings, bold, italic, lists and links.
+   */
+  descripcion?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional. Link to a video of the robot (for example, on YouTube).
+   */
+  videoURL?: string | null;
+  /**
+   * Technical data. Example: label "Weight", value "50 kg".
+   */
+  especificaciones?:
+    | {
+        etiqueta: string;
+        valor: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Choose an image from the library or upload a new one.
+   */
+  portada?: (number | null) | Media;
+  /**
+   * Additional images. You can choose several and drag them to change the order.
+   */
+  galeria?: (number | Media)[] | null;
+  /**
+   * The last part of the web address. It is created from the Spanish name; you can change it (lowercase letters, numbers and hyphens only). It cannot be repeated.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Team tools and resources. The section appears on the site only if you turn it on in Settings.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "herramientas".
+ */
+export interface Herramienta {
+  id: number;
+  nombre: string;
+  /**
+   * What the tool does, in one or two sentences.
+   */
+  descripcion?: string | null;
+  /**
+   * Address where the tool is used or downloaded.
+   */
+  url?: string | null;
+  estado: 'en-desarrollo' | 'disponible';
+  /**
+   * Lower numbers appear first (1, 2, 3...).
+   */
+  orden?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -166,10 +621,47 @@ export interface PayloadKv {
  */
 export interface PayloadLockedDocument {
   id: number;
-  document?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
+  document?:
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'divisiones';
+        value: number | Divisione;
+      } | null)
+    | ({
+        relationTo: 'areas';
+        value: number | Area;
+      } | null)
+    | ({
+        relationTo: 'actividades';
+        value: number | Actividade;
+      } | null)
+    | ({
+        relationTo: 'niveles-patrocinio';
+        value: number | NivelesPatrocinio;
+      } | null)
+    | ({
+        relationTo: 'patrocinadores';
+        value: number | Patrocinadore;
+      } | null)
+    | ({
+        relationTo: 'temporadas';
+        value: number | Temporada;
+      } | null)
+    | ({
+        relationTo: 'robots';
+        value: number | Robot;
+      } | null)
+    | ({
+        relationTo: 'herramientas';
+        value: number | Herramienta;
+      } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
@@ -239,6 +731,223 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  aparecenPersonas?: T;
+  autorizacionConfirmada?: T;
+  subidoPor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "divisiones_select".
+ */
+export interface DivisionesSelect<T extends boolean = true> {
+  nombre?: T;
+  descripcion?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "areas_select".
+ */
+export interface AreasSelect<T extends boolean = true> {
+  nombre?: T;
+  division?: T;
+  resumen?: T;
+  descripcion?: T;
+  actividadesQueRealiza?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  portada?: T;
+  galeria?: T;
+  slug?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "actividades_select".
+ */
+export interface ActividadesSelect<T extends boolean = true> {
+  titulo?: T;
+  resumen?: T;
+  fechaInicio?: T;
+  fechaFin?: T;
+  lugar?: T;
+  mapaURL?: T;
+  costo?: T;
+  descripcion?: T;
+  portada?: T;
+  galeria?: T;
+  slug?: T;
+  destacada?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "niveles-patrocinio_select".
+ */
+export interface NivelesPatrocinioSelect<T extends boolean = true> {
+  nombre?: T;
+  orden?: T;
+  color?: T;
+  beneficios?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "patrocinadores_select".
+ */
+export interface PatrocinadoresSelect<T extends boolean = true> {
+  nombre?: T;
+  nivel?: T;
+  logo?: T;
+  descripcion?: T;
+  sitioWeb?: T;
+  facebook?: T;
+  instagram?: T;
+  telefono?: T;
+  destacado?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "temporadas_select".
+ */
+export interface TemporadasSelect<T extends boolean = true> {
+  titulo?: T;
+  anio?: T;
+  nombreJuego?: T;
+  resumen?: T;
+  resultados?:
+    | T
+    | {
+        evento?: T;
+        resultado?: T;
+        id?: T;
+      };
+  premios?:
+    | T
+    | {
+        nombre?: T;
+        evento?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "robots_select".
+ */
+export interface RobotsSelect<T extends boolean = true> {
+  nombre?: T;
+  temporada?: T;
+  descripcion?: T;
+  videoURL?: T;
+  especificaciones?:
+    | T
+    | {
+        etiqueta?: T;
+        valor?: T;
+        id?: T;
+      };
+  portada?: T;
+  galeria?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "herramientas_select".
+ */
+export interface HerramientasSelect<T extends boolean = true> {
+  nombre?: T;
+  descripcion?: T;
+  url?: T;
+  estado?: T;
+  orden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -276,6 +985,182 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Texts and images of the site’s main page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inicio".
+ */
+export interface Inicio {
+  id: number;
+  heroTitulo: string;
+  /**
+   * Short sentence below the main title.
+   */
+  heroTexto?: string | null;
+  /**
+   * Choose an image from the library or upload a new one.
+   */
+  heroImagen?: (number | null) | Media;
+  /**
+   * Button text. If left empty, the button is not shown.
+   */
+  heroBotonTexto?: string | null;
+  /**
+   * Where the button goes. It can be a full address (https://...) or a page of the site, such as /actividades.
+   */
+  heroBotonURL?: string | null;
+  /**
+   * Team introduction for the home page.
+   */
+  quienesSomos?: string | null;
+  /**
+   * Highlighted figures. Example: value "8291", label "Team number".
+   */
+  cifras?:
+    | {
+        /**
+         * Example: 8291, 12 or 5+
+         */
+        valor: string;
+        etiqueta: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shows upcoming activities on the home page.
+   */
+  mostrarActividadesProximas?: boolean | null;
+  /**
+   * Shows the sponsors marked as featured on the home page.
+   */
+  mostrarPatrocinadoresDestacados?: boolean | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * General team data and site appearance. Only administrators can change them. Everything written here is public information.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "configuracion".
+ */
+export interface Configuracion {
+  id: number;
+  nombreEquipo: string;
+  /**
+   * FRC team number.
+   */
+  numeroEquipo: number;
+  /**
+   * Short phrase that represents the team.
+   */
+  lema?: string | null;
+  /**
+   * Official team logo. If empty, the site uses just the name.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Small icon shown in the browser tab. A square image works best.
+   */
+  favicon?: (number | null) | Media;
+  /**
+   * Main colour for buttons and highlights. Format #RRGGBB.
+   */
+  colorPrimario?: string | null;
+  /**
+   * Page background colour. Format #RRGGBB.
+   */
+  colorFondo?: string | null;
+  /**
+   * Text colour. Format #RRGGBB.
+   */
+  colorTexto?: string | null;
+  email?: string | null;
+  direccion?: string | null;
+  /**
+   * Google Maps (or other map) link to the team address.
+   */
+  mapaURL?: string | null;
+  redes?: {
+    /**
+     * Full address, for example https://www.example.com
+     */
+    instagram?: string | null;
+    /**
+     * Full address, for example https://www.example.com
+     */
+    facebook?: string | null;
+    /**
+     * Full address, for example https://www.example.com
+     */
+    tiktok?: string | null;
+    /**
+     * Full address, for example https://www.example.com
+     */
+    youtube?: string | null;
+  };
+  /**
+   * Turns on the Tools section on the public site. While off, nobody outside the panel can see the tools.
+   */
+  mostrarHerramientas?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inicio_select".
+ */
+export interface InicioSelect<T extends boolean = true> {
+  heroTitulo?: T;
+  heroTexto?: T;
+  heroImagen?: T;
+  heroBotonTexto?: T;
+  heroBotonURL?: T;
+  quienesSomos?: T;
+  cifras?:
+    | T
+    | {
+        valor?: T;
+        etiqueta?: T;
+        id?: T;
+      };
+  mostrarActividadesProximas?: T;
+  mostrarPatrocinadoresDestacados?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "configuracion_select".
+ */
+export interface ConfiguracionSelect<T extends boolean = true> {
+  nombreEquipo?: T;
+  numeroEquipo?: T;
+  lema?: T;
+  logo?: T;
+  favicon?: T;
+  colorPrimario?: T;
+  colorFondo?: T;
+  colorTexto?: T;
+  email?: T;
+  direccion?: T;
+  mapaURL?: T;
+  redes?:
+    | T
+    | {
+        instagram?: T;
+        facebook?: T;
+        tiktok?: T;
+        youtube?: T;
+      };
+  mostrarHerramientas?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -50,6 +50,7 @@ export const Users: CollectionConfig = {
   },
   admin: {
     defaultColumns: ['nombre', 'email', 'rol'],
+    group: { en: 'Settings', es: 'Configuración' },
     useAsTitle: 'nombre',
   },
   access: {
