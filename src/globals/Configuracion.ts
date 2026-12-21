@@ -75,12 +75,12 @@ export const Configuracion: GlobalConfig = {
           label: t('Colores', 'Colours'),
           fields: [
             campoColor({
-              defaultValue: '#FFC400',
+              defaultValue: '#DCA62A',
               descripcion: t(
                 'Color principal de botones y detalles. Formato #RRGGBB.',
                 'Main colour for buttons and highlights. Format #RRGGBB.',
               ),
-              ejemplo: '#FFC400',
+              ejemplo: '#DCA62A',
               etiqueta: t('Color principal', 'Primary colour'),
               name: 'colorPrimario',
             }),

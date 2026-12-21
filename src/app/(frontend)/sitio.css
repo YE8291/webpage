@@ -1982,7 +1982,7 @@ main:focus {
   padding: var(--e-3) var(--margen);
   background: #111;
   color: #fff;
-  border-bottom: 4px solid #ffc400;
+  border-bottom: 4px solid #dca62a;
   font-size: var(--t-chica);
   --c-foco: #fff;
 }
@@ -1995,6 +1995,6 @@ main:focus {
   display: inline-flex;
   align-items: center;
   min-height: var(--objetivo);
-  color: #ffc400;
+  color: #dca62a;
   font-weight: 800;
 }

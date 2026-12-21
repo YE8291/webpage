@@ -6,7 +6,7 @@ const hex = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 const NEGRO = '#0b0b0b'
 const BLANCO = '#ffffff'
 
-export const porDefecto = { fondo: '#FFFFFF', primario: '#FFC400', texto: '#111111' } as const
+export const porDefecto = { fondo: '#FFFFFF', primario: '#DCA62A', texto: '#111111' } as const
 
 /** Devuelve el color en formato #rrggbb o el valor de respaldo si no es un hexadecimal válido. */
 export function normalizarHex(valor: string | null | undefined, respaldo: string): string {

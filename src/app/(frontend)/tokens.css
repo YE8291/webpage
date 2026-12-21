@@ -8,11 +8,11 @@
  */
 :root {
   /* Color */
-  --c-primario: var(--primario, #ffc400);
+  --c-primario: var(--primario, #dca62a);
   --c-sobre-primario: var(--sobre-primario, #0b0b0b);
   --c-fondo: var(--fondo, #ffffff);
   --c-texto: var(--texto, #111111);
-  --c-acento-inv: var(--acento-inverso, #ffc400);
+  --c-acento-inv: var(--acento-inverso, #dca62a);
   --c-sobre-acento-inv: var(--sobre-acento-inverso, #0b0b0b);
   --c-suave: #f3f3f1;
   --c-linea: #c9c9c6;
