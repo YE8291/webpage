@@ -1,21 +1,92 @@
-# Solo para desarrollo. La configuración de producción se define en otra fase.
+# PRODUCCIÓN. Uso: llena .env (ver .env.example) y ejecuta: docker compose up -d --build
+# Para desarrollo (solo PostgreSQL) usa docker-compose.dev.yml.
+
+# Nombre propio para no mezclarse con la pila de desarrollo.
+name: golden-yellow
+
+x-comun: &comun
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: '10m'
+      max-file: '3'
+
 services:
   db:
+    <<: *comun
     image: postgres:17
-    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env}
-    ports:
-      - '127.0.0.1:5433:5432'
+    # Sin puertos publicados: solo la alcanzan los servicios de esta pila.
     volumes:
-      - yellow_pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      # -h 127.0.0.1: durante la inicialización el servidor temporal no escucha por TCP.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 6
+      start_period: 30s
+    mem_limit: 1g
+
+  web:
+    <<: *comun
+    build:
+      context: .
+      args:
+        # Se fijan al compilar: si las cambias, ejecuta de nuevo con --build.
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?Define NEXT_PUBLIC_SERVER_URL en .env}
+        ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # DATABASE_URL la arma docker/entrada.sh a partir de POSTGRES_*.
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: db
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Define PAYLOAD_SECRET en .env}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      ALLOW_INDEXING: ${ALLOW_INDEXING:-false}
+      # Solo se llega por el túnel o por localhost. Sin ":" para permitir dejarla vacía a propósito.
+      TRUSTED_PROXY_HEADER: ${TRUSTED_PROXY_HEADER-cf-connecting-ip}
+    ports:
+      # Solo para revisar desde el propio servidor. Nunca 0.0.0.0.
+      - '127.0.0.1:${PUERTO_LOCAL:-3000}:3000'
+    volumes:
+      - media:/app/media
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/es').then((r)=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    mem_limit: 2g
+
+  # Solo se inicia con COMPOSE_PROFILES=tunel en .env.
+  # En Cloudflare, el servicio del nombre de host público es: http://web:3000
+  cloudflared:
+    <<: *comun
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+    mem_limit: 256m
 
 volumes:
-  yellow_pgdata:
+  pgdata:
+  media:

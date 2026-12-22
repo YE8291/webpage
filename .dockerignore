@@ -1,0 +1,24 @@
+# Nada de secretos, datos ni archivos locales dentro de la imagen.
+**/.env*
+.git
+node_modules
+.next
+out
+media
+uploads
+respaldos
+test
+docs
+**/*.dump
+**/*.sql
+**/*.sql.gz
+**/*.tar
+**/*.tar.gz
+**/*.log
+**/*.tsbuildinfo
+# Imágenes sueltas en la raíz (no son del proyecto).
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic

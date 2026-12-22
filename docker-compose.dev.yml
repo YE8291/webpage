@@ -1,0 +1,23 @@
+# Solo para DESARROLLO: únicamente PostgreSQL, publicado en 127.0.0.1:5433.
+# Uso: docker compose -f docker-compose.dev.yml up -d
+# La pila de producción está en docker-compose.yml.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env}
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - yellow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  yellow_pgdata:

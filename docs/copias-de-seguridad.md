@@ -1,6 +1,27 @@
-# Plan de copias de seguridad automáticas
+# Copias de seguridad
 
-> **Estado: PENDIENTE. No está implementado.** Este documento solo describe el plan. Se llevará a cabo cuando el proyecto se considere completo por el equipo. No hay scripts ni temporizadores en el repositorio.
+> **Estado:** existe el respaldo **manual** para la pila de producción con Docker. Lo demás de este documento (programación automática, retención, cifrado y alertas) está **PENDIENTE**: no hay temporizadores ni tareas cron en el repositorio.
+
+## Respaldo manual (disponible)
+
+```bash
+scripts/respaldar.sh ~/respaldos
+```
+
+Crea en la carpeta indicada, con permisos solo para tu usuario:
+
+- `golden-AAAAMMDD-HHMMSS.dump`: base de datos (`pg_dump -Fc`).
+- `golden-AAAAMMDD-HHMMSS-media.tar`: imágenes subidas.
+
+El sitio puede seguir encendido. Conviene hacerlo antes de cada actualización, copiar los archivos a otro equipo o disco y guardar `.env` aparte.
+
+Para restaurar (reemplaza los datos actuales y pide confirmación):
+
+```bash
+scripts/importar.sh ~/respaldos/golden-FECHA.dump ~/respaldos/golden-FECHA-media.tar
+```
+
+# Plan de respaldos automáticos (pendiente)
 
 ## Qué se respalda
 

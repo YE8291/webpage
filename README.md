@@ -8,6 +8,8 @@ Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 >
 > La rama `master` conserva el sitio anterior; esta rama (`golden`) es la reconstrucción.
 
+Para publicar el sitio en un servidor ve directo a [Producción con Docker](#producción-con-docker). Lo que sigue hasta esa sección es para desarrollo.
+
 ## Requisitos
 
 - Node.js 24 (ver `.nvmrc`; el motor exigido por Payload es `^22.23.5 || ^24.22.3 || >=26.13.1`).
@@ -34,8 +36,8 @@ Pila tecnológica: Next.js 16 + Payload CMS 3 + PostgreSQL, TypeScript y pnpm.
 4. Inicia la base de datos (PostgreSQL 17, publicada solo en `127.0.0.1:5433`):
 
    ```bash
-   docker compose up -d
-   docker compose ps   # espera a que el estado sea "healthy"
+   docker compose -f docker-compose.dev.yml up -d
+   docker compose -f docker-compose.dev.yml ps   # espera a que el estado sea "healthy"
    ```
 
 5. Instala las dependencias:
@@ -217,11 +219,152 @@ Carga contenido ficticio, en español e inglés y ya publicado, para probar el p
 
 Las imágenes se guardan en disco en la carpeta indicada por la variable de entorno `MEDIA_DIR` (por defecto `./media`, relativa a donde se ejecuta el servidor; está en `.gitignore`). La carpeta debe poder escribirse por el usuario que ejecuta el servidor y debe incluirse en las copias de seguridad.
 
+## Producción con Docker
+
+Pensado para un servidor Ubuntu modesto (Core i3, 6 GB de RAM). `docker-compose.yml` levanta tres servicios:
+
+| Servicio | Qué es | Memoria máxima |
+| --- | --- | --- |
+| `db` | PostgreSQL 17, sin puertos hacia fuera | 1 GB |
+| `web` | El sitio. Al arrancar aplica las migraciones; si una falla, **no sirve el sitio** | 2 GB |
+| `cloudflared` | El túnel de Cloudflare (solo con `COMPOSE_PROFILES=tunel`) | 256 MB |
+
+Los datos viven en los volúmenes `golden-yellow_pgdata` y `golden-yellow_media`. `docker compose down` los conserva; **`docker compose down -v` los borra**.
+
+### 1. Requisitos (una sola vez)
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 docker-buildx git openssl
+sudo systemctl enable --now docker      # arranca Docker al encender el servidor
+sudo usermod -aG docker "$USER"         # después cierra la sesión y vuelve a entrar
+```
+
+(El grupo `docker` equivale a permisos de administrador: añade solo a quien administre el servidor.)
+
+### 2. Clonar y configurar
+
+```bash
+git clone -b golden https://github.com/YE8291/webpage.git golden
+cd golden
+git checkout golden
+cp .env.example .env
+chmod 600 .env
+openssl rand -hex 32                # valor para PAYLOAD_SECRET
+openssl rand -hex 32                # otro, para POSTGRES_PASSWORD
+nano .env
+```
+
+En `.env` completa:
+
+- `PAYLOAD_SECRET` y `POSTGRES_PASSWORD`: los dos valores generados.
+- `NEXT_PUBLIC_SERVER_URL`: la dirección pública, por ejemplo `https://equipo.ejemplo.org` (sin barra final). Queda compilada en el sitio: **si la cambias, ejecuta `docker compose up -d --build`**.
+- `ALLOW_INDEXING=true` solo cuando el sitio sea el definitivo.
+- `DATABASE_URL` se ignora en producción. `TRUSTED_PROXY_HEADER` ya vale `cf-connecting-ip`.
+
+Deja todavía comentadas `COMPOSE_PROFILES` y `TUNNEL_TOKEN`: primero se crea el administrador.
+
+### 3. Arrancar
+
+```bash
+docker compose up -d --build
+docker compose ps        # espera a que web diga "healthy"
+docker compose logs web  # deben verse las migraciones aplicadas
+```
+
+La primera construcción tarda varios minutos. El sitio queda en `http://127.0.0.1:3000`, visible **solo desde el propio servidor**. Desde otra computadora de la red puedes abrirlo con un túnel SSH (`ssh -L 3000:127.0.0.1:3000 usuario@servidor`) y visitar <http://localhost:3000>.
+
+### 4. Primer administrador o datos existentes
+
+**Antes de activar el túnel** elige una opción (mientras no haya usuarios, cualquiera que llegue a `/admin` puede crear el administrador):
+
+- **Sitio nuevo:** abre <http://localhost:3000/admin> y crea el primer usuario. Si la dirección pública es `https://`, el panel solo mantiene la sesión por esa dirección: tras crear el usuario, inicia sesión desde el dominio público cuando el túnel esté activo.
+- **Traer datos de otra instalación:** en la máquina de origen genera el volcado y empaqueta las imágenes:
+
+  ```bash
+  pg_dump -Fc -h 127.0.0.1 -p 5433 -U yellow -d yellow_web -f golden.dump
+  tar -C media -cf golden-media.tar .
+  ```
+
+  Copia ambos archivos al servidor y ejecuta:
+
+  ```bash
+  scripts/importar.sh golden.dump golden-media.tar
+  ```
+
+  Pide escribir `REEMPLAZAR`, porque sustituye la base y las imágenes; después aplica las migraciones. Los usuarios y contraseñas son los del origen.
+
+### 5. Cloudflare Tunnel
+
+1. En el panel de Cloudflare (Zero Trust → Networks → Tunnels) crea un túnel de tipo **Cloudflared** y copia su **token** (la cadena larga que aparece en el comando de instalación; no instales nada con ese comando).
+2. En el túnel agrega un **Public Hostname** con tu dominio y como servicio **`http://web:3000`** (tipo HTTP, URL `web:3000`). No uses `localhost`.
+3. En `.env` quita el `#` y completa:
+
+   ```
+   COMPOSE_PROFILES=tunel
+   TUNNEL_TOKEN=<el token>
+   ```
+
+4. `docker compose up -d` y revisa `docker compose logs cloudflared`.
+
+### Uso diario
+
+Todos los comandos se ejecutan dentro de la carpeta del repositorio.
+
+```bash
+# Actualizar (haz un respaldo antes)
+scripts/respaldar.sh ~/respaldos
+git pull
+docker compose up -d --build
+docker image prune -f          # borra imágenes viejas
+
+# Estado y registros
+docker compose ps
+docker compose logs -f web     # o db, cloudflared
+
+# Detener y volver a iniciar
+docker compose down
+docker compose up -d
+```
+
+Al encender el servidor todo arranca solo. La excepción: si detuviste los servicios con `docker compose stop` o `down`, hay que volver a ejecutar `docker compose up -d`.
+
+Para actualizar la imagen del túnel: `docker compose pull cloudflared && docker compose up -d`.
+
+**Respaldar** (manual): `scripts/respaldar.sh <carpeta>` crea `golden-FECHA.dump` y `golden-FECHA-media.tar`. Cópialos fuera del servidor y guarda `.env` aparte.
+
+**Restaurar:** `scripts/importar.sh <carpeta>/golden-FECHA.dump <carpeta>/golden-FECHA-media.tar`.
+
+### Si falla una migración
+
+`web` se reinicia una y otra vez y el sitio no responde. Mira `docker compose logs web`. Para volver a la versión anterior: `git checkout <commit-anterior>`, restaura el respaldo previo con `scripts/importar.sh` y ejecuta `docker compose up -d --build`.
+
+### Si la construcción falla por memoria
+
+Se ve como `Killed`, `heap out of memory` o el código 137.
+
+En las pruebas, la primera construcción llegó a ocupar unos 4 GB de memoria: en un servidor de 6 GB conviene tener intercambio activo antes de empezar.
+
+1. Cierra lo que consuma memoria y detén el sitio mientras compila: `docker compose down`, luego `docker compose build web` y `docker compose up -d`.
+2. Comprueba que haya al menos 4 GB de intercambio (`free -h`). Si no, créalo:
+
+   ```bash
+   sudo fallocate -l 4G /swapfile2
+   sudo chmod 600 /swapfile2
+   sudo mkswap /swapfile2
+   sudo swapon /swapfile2
+   echo '/swapfile2 none swap sw 0 0' | sudo tee -a /etc/fstab
+   ```
+
 ## Estructura de carpetas
 
 ```
 .
-├── docker-compose.yml        Base de datos PostgreSQL (solo desarrollo)
+├── docker-compose.yml        Producción: base de datos, sitio y túnel
+├── docker-compose.dev.yml    Solo PostgreSQL, para desarrollo
+├── Dockerfile                Imagen de producción del sitio
+├── docker/                   Arranque del contenedor y migraciones
+├── scripts/                  Importar y respaldar la pila de producción
 ├── docs/
 │   └── copias-de-seguridad.md  Plan de copias de seguridad (pendiente)
 ├── media/                    Imágenes subidas (MEDIA_DIR; no se versiona)
@@ -251,4 +394,4 @@ Las imágenes se guardan en disco en la carpeta indicada por la variable de ento
 
 ## Copias de seguridad
 
-El plan está documentado en [`docs/copias-de-seguridad.md`](docs/copias-de-seguridad.md). Aún no está implementado. Recuerda respaldar también la carpeta `MEDIA_DIR`.
+Hoy existe el respaldo **manual** (`scripts/respaldar.sh`). Los automáticos aún no están implementados; el plan está en [`docs/copias-de-seguridad.md`](docs/copias-de-seguridad.md).
