@@ -123,7 +123,7 @@ En Áreas, Actividades, Robots y Página de inicio, el botón **Vista previa** d
 Páginas `/es/unete`, `/en/unete`, `/es/patrocinanos`, `/en/patrocinanos` y `/es/privacidad`, `/en/privacidad`. Los botones de unirse y patrocinar del inicio y de Patrocinadores llevan a ellas; el correo de contacto sigue en el pie.
 
 - **Únete** pide solo: nombre, correo, área de interés (las áreas publicadas más "Aún no lo sé") y mensaje. A propósito **no** pide teléfono, edad, escuela ni domicilio, porque pueden escribir menores de edad. **Patrocínanos** pide empresa u organización, persona de contacto, correo, nivel de interés (opcional) y mensaje. Ambos exigen marcar que se leyó el aviso de privacidad.
-- **Los mensajes solo se guardan en el panel** (colección **Mensajes**, grupo Mensajes). El sitio no envía correos: hay que revisar el panel. El tablero muestra cuántos mensajes nuevos hay (solo a administradores y editores) y la lista tiene atajos para filtrar por estado.
+- **Los mensajes solo se guardan en el panel** (colección **Mensajes**, grupo Mensajes). No se avisa de ellos por correo (ver [Notificaciones por correo](#notificaciones-por-correo)): hay que revisar el panel. El tablero muestra cuántos mensajes nuevos hay (solo a administradores y editores) y la lista tiene atajos para filtrar por estado.
 - **Permisos de Mensajes:** administrador y editor leen y cambian el **estado** (nuevo, leído, atendido) y las **notas internas**; solo el administrador borra; colaborador y público no tienen ningún acceso, tampoco por la API REST. Lo que escribió la persona es de solo lectura, y los mensajes no se pueden crear desde el panel ni por la API: solo el manejador del formulario en el servidor (`src/lib/envios.ts`) los crea.
 - El área o nivel elegido se guarda **como texto** (el nombre que tenía al enviarse), no como relación: borrar un área no rompe ni pierde el mensaje, y los mensajes no impiden borrar áreas.
 - **Aviso de privacidad:** se edita en Configuración, pestaña **Privacidad** (con versión en español e inglés). La migración y el contenido de ejemplo cargan un texto de **prueba marcado como pendiente de revisión por el equipo**; no es un texto legal. Reemplázalo antes de publicar. Si el campo se vacía, `/privacidad` muestra un aviso de que aún no está publicado (con el correo de contacto) y no falla.
@@ -184,6 +184,45 @@ Detalles que conviene saber:
 - Nadie puede eliminar su propia cuenta, y un administrador no puede quitarse a sí mismo el rol de administrador; así el administrador que actúa siempre sobrevive, incluso en borrados masivos.
 - Tras 5 intentos fallidos de inicio de sesión la cuenta se bloquea 15 minutos. La sesión dura 8 horas.
 - Las cookies usan `SameSite=Lax` y son `secure` solo si `NEXT_PUBLIC_SERVER_URL` empieza con `https`.
+
+## Notificaciones por correo
+
+| Aviso | Cuándo sale | Quién lo recibe |
+| --- | --- | --- |
+| Listo para revisión | Un colaborador enciende la casilla **Listo para revisión** (barra lateral de Actividades, Áreas, Patrocinadores, Temporadas, Robots, Herramientas y Página de inicio) | Administradores y editores |
+| Publicado | Un **editor** publica algo: nuevo, desde borrador o al guardar cambios sobre algo publicado. Si publica un administrador no se avisa | Administradores |
+| Cambio de contraseña | Alguien usa «¿Olvidaste tu contraseña?» en `/admin` | La cuenta que lo pide |
+
+- El aviso de revisión sale solo cuando la casilla pasa de apagada a encendida; volver a guardar no lo repite. Como el panel autoguarda, sale unos segundos después de marcarla. Al publicar, la casilla se apaga sola.
+- El tablero muestra a administradores y editores lo que está pendiente, y las listas tienen la columna y el filtro **Listo para revisión**.
+- No reciben avisos quien hizo la acción, las cuentas bloqueadas ni quien desactivó **Recibir notificaciones por correo** en su cuenta (activada por defecto; un administrador puede cambiarla a cualquiera).
+- Como máximo **un correo por documento y tipo de aviso cada 10 minutos**. El límite vive en la memoria del servidor: se reinicia con él.
+- Divisiones, niveles de patrocinio, imágenes y Configuración del sitio no tienen borradores y no generan avisos.
+- El envío ocurre después de guardar y nunca hace fallar un guardado. Si falla, se registra (sin direcciones ni textos) y **no se reintenta**; lo que esté en cola al reiniciar el servidor se pierde.
+- Los enlaces de los correos usan `NEXT_PUBLIC_SERVER_URL`.
+
+### Configurar el correo con Gmail
+
+1. Usa una cuenta de Gmail del equipo (no una personal).
+2. Activa la **verificación en dos pasos** en esa cuenta (obligatoria para el paso siguiente).
+3. En <https://myaccount.google.com/apppasswords> crea una **contraseña de aplicación** y cópiala sin espacios. La contraseña normal de la cuenta no sirve.
+4. En `.env`:
+
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=equipo@gmail.com
+   SMTP_PASS=la-contraseña-de-aplicación
+   SMTP_FROM="Golden Yellow Experience 8291 <equipo@gmail.com>"
+   ```
+
+   Si el puerto 465 está bloqueado, usa `SMTP_PORT=587` y `SMTP_SECURE=false` (se exige STARTTLS).
+
+5. Reinicia: en producción `docker compose up -d`; en desarrollo, detén y vuelve a iniciar `pnpm dev`.
+6. Comprueba con «¿Olvidaste tu contraseña?» en `/admin` y revisa `docker compose logs web` si no llega.
+
+Sin `SMTP_HOST` (o con un valor mal escrito) el sitio funciona igual, no envía nada y deja una advertencia al arrancar. Gmail limita los envíos diarios (alrededor de 500 destinatarios en una cuenta gratuita, 2000 en Google Workspace); cada aviso cuenta un correo por persona.
 
 ## Contenido del panel
 
@@ -260,6 +299,7 @@ En `.env` completa:
 - `PAYLOAD_SECRET` y `POSTGRES_PASSWORD`: los dos valores generados.
 - `NEXT_PUBLIC_SERVER_URL`: la dirección pública, por ejemplo `https://equipo.ejemplo.org` (sin barra final). Queda compilada en el sitio: **si la cambias, ejecuta `docker compose up -d --build`**.
 - `ALLOW_INDEXING=true` solo cuando el sitio sea el definitivo.
+- `SMTP_*`: opcional, para los avisos por correo (ver [Notificaciones por correo](#notificaciones-por-correo)).
 - `DATABASE_URL` se ignora en producción. `TRUSTED_PROXY_HEADER` ya vale `cf-connecting-ip`.
 
 Deja todavía comentadas `COMPOSE_PROFILES` y `TUNNEL_TOKEN`: primero se crea el administrador.

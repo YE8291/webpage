@@ -5,7 +5,7 @@ import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { campoOrden } from '../fields/imagenes'
 import { campoURL } from '../fields/url'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 // El público solo ve las herramientas publicadas y únicamente mientras la sección esté activada
 // en Configuración (mostrarHerramientas). Para el personal siempre están visibles.
@@ -34,7 +34,7 @@ export const Herramientas: CollectionConfig = {
     singular: t('Herramienta', 'Tool'),
   },
   admin: {
-    defaultColumns: ['nombre', 'estado', 'orden', '_status'],
+    defaultColumns: ['nombre', 'estado', 'orden', '_status', 'listoParaRevision'],
     description: t(
       'Herramientas y recursos del equipo. La sección se muestra en el sitio solo si la activas en Configuración.',
       'Team tools and resources. The section appears on the site only if you turn it on in Settings.',
@@ -89,5 +89,6 @@ export const Herramientas: CollectionConfig = {
       required: true,
     },
     campoOrden(),
+    campoListoParaRevision(),
   ],
 }

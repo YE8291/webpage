@@ -1,6 +1,7 @@
 import path from 'path'
 
 import { cabecerasIPValidas, type CabeceraIP } from './lib/cabecerasIP'
+import { leerSMTP } from './lib/smtp'
 
 function required(name: string): string {
   const value = process.env[name]?.trim()
@@ -48,6 +49,7 @@ export const env = {
   mediaDir: parseMediaDir(),
   payloadSecret: required('PAYLOAD_SECRET'),
   serverURL: parseServerURL(required('NEXT_PUBLIC_SERVER_URL')),
+  smtp: leerSMTP(process.env),
 }
 
 export const useSecureCookies = env.serverURL.startsWith('https://')

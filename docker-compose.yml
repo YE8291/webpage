@@ -54,6 +54,13 @@ services:
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
       ALLOW_INDEXING: ${ALLOW_INDEXING:-false}
+      # Correo saliente. Vacías: el sitio no envía correos.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       # Solo se llega por el túnel o por localhost. Sin ":" para permitir dejarla vacía a propósito.
       TRUSTED_PROXY_HEADER: ${TRUSTED_PROXY_HEADER-cf-connecting-ip}
     ports:

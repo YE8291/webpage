@@ -2,6 +2,7 @@ import * as migration_20261219_181537_inicial from './20261219_181537_inicial';
 import * as migration_20261219_184700_contenido from './20261219_184700_contenido';
 import * as migration_20261219_231559_formularios from './20261219_231559_formularios';
 import * as migration_20261221_235834_color_dorado from './20261221_235834_color_dorado';
+import * as migration_20261222_005452_avisos_correo from './20261222_005452_avisos_correo';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261221_235834_color_dorado.up,
     down: migration_20261221_235834_color_dorado.down,
-    name: '20261221_235834_color_dorado'
+    name: '20261221_235834_color_dorado',
+  },
+  {
+    up: migration_20261222_005452_avisos_correo.up,
+    down: migration_20261222_005452_avisos_correo.down,
+    name: '20261222_005452_avisos_correo'
   },
 ];

@@ -23,7 +23,7 @@ const soloLectura = {
 
 /**
  * Mensajes enviados desde los formularios públicos (Únete y Patrocínanos). Se guardan solo aquí:
- * el sitio no envía correos. El área o nivel elegido se guarda como texto (no como relación), así
+ * no se envían por correo. El área o nivel elegido se guarda como texto (no como relación), así
  * que borrar un área o un nivel no afecta a los mensajes ni los mensajes impiden borrarlos.
  */
 export const Mensajes: CollectionConfig = {
@@ -38,8 +38,8 @@ export const Mensajes: CollectionConfig = {
     },
     defaultColumns: ['titulo', 'tipo', 'estado', 'idioma', 'createdAt'],
     description: t(
-      'Mensajes que llegan de los formularios Únete y Patrocínanos. Aquí cambias su estado y escribes notas internas; lo que envió la persona no se puede editar. El sitio no envía correos: revisa este panel.',
-      'Messages from the Join and Sponsor forms. Here you change their status and write internal notes; what the person sent cannot be edited. The site does not send emails: check this panel.',
+      'Mensajes que llegan de los formularios Únete y Patrocínanos. Aquí cambias su estado y escribes notas internas; lo que envió la persona no se puede editar. El sitio no avisa por correo de estos mensajes: revisa este panel.',
+      'Messages from the Join and Sponsor forms. Here you change their status and write internal notes; what the person sent cannot be edited. The site does not email you about these messages: check this panel.',
     ),
     group: t('Mensajes', 'Messages'),
     listSearchableFields: ['titulo', 'nombre', 'correo', 'organizacion'],

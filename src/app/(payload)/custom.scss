@@ -22,6 +22,17 @@
   }
 }
 
+.pendientes-lista {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+// Los enlaces de la lista van junto a su texto, no alineados a la derecha.
+.mensajes-aviso .pendientes-lista a {
+  margin-left: 0;
+}
+
 .mensajes-filtros {
   display: flex;
   flex-wrap: wrap;

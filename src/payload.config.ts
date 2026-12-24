@@ -21,6 +21,7 @@ import { env, useSecureCookies } from './env'
 import { editorTexto } from './fields/textoEnriquecido'
 import { Configuracion } from './globals/Configuracion'
 import { Inicio } from './globals/Inicio'
+import { adaptadorCorreo } from './lib/correo'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -32,7 +33,10 @@ const origenes = useSecureCookies ? [env.serverURL] : []
 export default buildConfig({
   admin: {
     components: {
-      beforeDashboard: ['/components/admin/MensajesNuevos#MensajesNuevos'],
+      beforeDashboard: [
+        '/components/admin/PendientesRevision#PendientesRevision',
+        '/components/admin/MensajesNuevos#MensajesNuevos',
+      ],
     },
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' - Golden Yellow Experience 8291' },
@@ -54,6 +58,7 @@ export default buildConfig({
   cors: origenes,
   csrf: origenes,
   editor: editorTexto,
+  email: adaptadorCorreo(env.smtp),
   db: postgresAdapter({
     pool: { connectionString: env.databaseURL },
     push: false,

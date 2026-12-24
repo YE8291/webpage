@@ -8,7 +8,8 @@ import { APIError } from 'payload'
 
 import { isAdmin, isAdminOrSelf } from '../access'
 import { roles, rolPorDefecto } from '../access/roles'
-import { useSecureCookies } from '../env'
+import { env, useSecureCookies } from '../env'
+import { escaparHTML, prepararCorreoPayload } from '../lib/correo'
 
 const mensajeAutoEliminar =
   'No puedes eliminar tu propia cuenta. / You cannot delete your own account.'
@@ -42,6 +43,25 @@ const beforeDelete: CollectionBeforeDeleteHook = ({ id, req }) => {
   if (esUsuarioActual(req, id)) throw new APIError(mensajeAutoEliminar, 400)
 }
 
+// Correo de "olvidé mi contraseña". El enlace se arma con la dirección configurada del sitio y
+// nunca con las cabeceras de la petición, que cualquiera puede inventar.
+const htmlRecuperacion = async (args?: { req?: PayloadRequest; token?: string }): Promise<string> => {
+  const { req, token } = args ?? {}
+  if (!req || !token) return ''
+  const { admin, routes } = req.payload.config
+  const url = `${env.serverURL}${routes.admin}${admin.routes.reset}/${token}`
+  const enlace = escaparHTML(url)
+  const intro = 'Recibimos una solicitud para cambiar la contraseña de tu cuenta del panel.'
+  const pie = 'El enlace vence en una hora. Si no lo pediste, ignora este correo.'
+  const html = `<p>${intro}</p>
+<p><a href="${enlace}">Elegir una contraseña nueva</a></p>
+<p style="word-break:break-all">${enlace}</p>
+<p>${pie}</p>`
+  const texto = [intro, '', `Elegir una contraseña nueva: ${url}`, '', pie].join('\n')
+  prepararCorreoPayload(html, texto, await req.transactionID)
+  return html
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: {
@@ -62,6 +82,10 @@ export const Users: CollectionConfig = {
   },
   auth: {
     cookies: { sameSite: 'Lax', secure: useSecureCookies },
+    forgotPassword: {
+      generateEmailHTML: htmlRecuperacion,
+      generateEmailSubject: () => 'Cambia tu contraseña del panel',
+    },
     lockTime: 15 * 60 * 1000,
     maxLoginAttempts: 5,
     tokenExpiration: 8 * 60 * 60,
@@ -88,6 +112,19 @@ export const Users: CollectionConfig = {
       options: roles.map(({ label, value }) => ({ label: { ...label }, value })),
       required: true,
       saveToJWT: true,
+    },
+    {
+      // Cada persona la cambia en su cuenta; un administrador, en cualquiera (ver access.update).
+      name: 'notificacionesCorreo',
+      type: 'checkbox',
+      admin: {
+        description: {
+          en: 'Emails about content ready for review (administrators and editors) and about what editors publish (administrators).',
+          es: 'Correos sobre contenido listo para revisión (administradores y editores) y sobre lo que publican los editores (administradores).',
+        },
+      },
+      defaultValue: true,
+      label: { en: 'Receive email notifications', es: 'Recibir notificaciones por correo' },
     },
   ],
 }

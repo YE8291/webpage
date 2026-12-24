@@ -8,7 +8,7 @@ import { campoGaleria, campoImagen } from '../fields/imagenes'
 import { campoSlug, hookSlug } from '../fields/slug'
 import { campoTextoEnriquecido } from '../fields/textoEnriquecido'
 import { campoURL } from '../fields/url'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 // La fecha de fin no puede ser anterior al inicio. Se revisa también en borradores, combinando
 // lo enviado con lo que ya estaba guardado (un guardado parcial no debe saltarse la regla).
@@ -41,7 +41,7 @@ export const Actividades: CollectionConfig = {
     singular: t('Actividad', 'Activity'),
   },
   admin: {
-    defaultColumns: ['titulo', 'fechaInicio', 'lugar', 'destacada', '_status'],
+    defaultColumns: ['titulo', 'fechaInicio', 'lugar', 'destacada', '_status', 'listoParaRevision'],
     description: t(
       'Eventos, torneos, talleres y demás actividades del equipo, pasadas y próximas.',
       'Events, tournaments, workshops and other team activities, past and upcoming.',
@@ -190,5 +190,6 @@ export const Actividades: CollectionConfig = {
       defaultValue: false,
       label: t('Destacada', 'Featured'),
     },
+    campoListoParaRevision(),
   ],
 }

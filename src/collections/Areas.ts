@@ -6,7 +6,7 @@ import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { campoGaleria, campoImagen, campoOrden } from '../fields/imagenes'
 import { campoSlug, hookSlug } from '../fields/slug'
 import { campoTextoEnriquecido } from '../fields/textoEnriquecido'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 export const Areas: CollectionConfig = {
   slug: 'areas',
@@ -15,7 +15,7 @@ export const Areas: CollectionConfig = {
     singular: t('Área', 'Area'),
   },
   admin: {
-    defaultColumns: ['nombre', 'division', 'orden', '_status', 'updatedAt'],
+    defaultColumns: ['nombre', 'division', 'orden', '_status', 'updatedAt', 'listoParaRevision'],
     description: t(
       'Cada área es un grupo de trabajo del equipo (por ejemplo, Diseño o Comunicación).',
       'Each area is a working group of the team (for example, Design or Communication).',
@@ -125,5 +125,6 @@ export const Areas: CollectionConfig = {
     },
     campoSlug(),
     campoOrden(),
+    campoListoParaRevision(),
   ],
 }

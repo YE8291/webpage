@@ -7,7 +7,7 @@ import { campoGaleria, campoImagen } from '../fields/imagenes'
 import { campoSlug, hookSlug } from '../fields/slug'
 import { campoTextoEnriquecido } from '../fields/textoEnriquecido'
 import { campoURL } from '../fields/url'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 export const Robots: CollectionConfig = {
   slug: 'robots',
@@ -16,7 +16,7 @@ export const Robots: CollectionConfig = {
     singular: t('Robot', 'Robot'),
   },
   admin: {
-    defaultColumns: ['nombre', 'temporada', '_status', 'updatedAt'],
+    defaultColumns: ['nombre', 'temporada', '_status', 'updatedAt', 'listoParaRevision'],
     description: t(
       'Los robots que ha construido el equipo, uno por temporada.',
       'The robots the team has built, one per season.',
@@ -119,5 +119,6 @@ export const Robots: CollectionConfig = {
       ],
     },
     campoSlug(),
+    campoListoParaRevision(),
   ],
 }

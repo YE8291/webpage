@@ -1,12 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
 import { editarGlobal, esAdminOEditor, esColaborador, leerVersiones } from '../access'
-import { versionesConBorrador } from '../collections/comun'
+import { campoListoParaRevision, versionesConBorrador } from '../collections/comun'
 import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { campoImagen } from '../fields/imagenes'
 import { campoURL } from '../fields/url'
 import { urlVistaPrevia } from '../lib/vistaPrevia'
+import { apagarRevision, avisarGlobal } from '../hooks/avisos'
 import { impedirPublicarColaborador, soloBorradorColaboradorGlobal } from '../hooks/soloBorrador'
 
 
@@ -30,7 +31,8 @@ export const Inicio: GlobalConfig = {
     update: editarGlobal,
   },
   hooks: {
-    beforeChange: [impedirPublicarColaborador],
+    afterChange: [avisarGlobal],
+    beforeChange: [impedirPublicarColaborador, apagarRevision],
     beforeOperation: [soloBorradorColaboradorGlobal],
   },
   versions: versionesConBorrador,
@@ -164,5 +166,6 @@ export const Inicio: GlobalConfig = {
         },
       ],
     },
+    campoListoParaRevision(),
   ],
 }

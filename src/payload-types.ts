@@ -149,6 +149,10 @@ export interface User {
   id: number;
   nombre: string;
   rol: 'admin' | 'editor' | 'colaborador';
+  /**
+   * Emails about content ready for review (administrators and editors) and about what editors publish (administrators).
+   */
+  notificacionesCorreo?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -309,6 +313,10 @@ export interface Area {
    * Lower numbers appear first (1, 2, 3...).
    */
   orden?: number | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -381,6 +389,10 @@ export interface Actividade {
    * Featured activities can be shown in special places on the site.
    */
   destacada?: boolean | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -460,6 +472,10 @@ export interface Patrocinadore {
    * Lower numbers appear first (1, 2, 3...).
    */
   orden?: number | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -506,6 +522,10 @@ export interface Temporada {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -568,6 +588,10 @@ export interface Robot {
    * The last part of the web address. It is created from the Spanish name; you can change it (lowercase letters, numbers and hyphens only). It cannot be repeated.
    */
   slug?: string | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -595,13 +619,17 @@ export interface Herramienta {
    * Lower numbers appear first (1, 2, 3...).
    */
   orden?: number | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Messages from the Join and Sponsor forms. Here you change their status and write internal notes; what the person sent cannot be edited. The site does not send emails: check this panel.
+ * Messages from the Join and Sponsor forms. Here you change their status and write internal notes; what the person sent cannot be edited. The site does not email you about these messages: check this panel.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mensajes".
@@ -748,6 +776,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   nombre?: T;
   rol?: T;
+  notificacionesCorreo?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -852,6 +881,7 @@ export interface AreasSelect<T extends boolean = true> {
   galeria?: T;
   slug?: T;
   orden?: T;
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -874,6 +904,7 @@ export interface ActividadesSelect<T extends boolean = true> {
   galeria?: T;
   slug?: T;
   destacada?: T;
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -911,6 +942,7 @@ export interface PatrocinadoresSelect<T extends boolean = true> {
   telefono?: T;
   destacado?: T;
   orden?: T;
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -939,6 +971,7 @@ export interface TemporadasSelect<T extends boolean = true> {
         evento?: T;
         id?: T;
       };
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -963,6 +996,7 @@ export interface RobotsSelect<T extends boolean = true> {
   portada?: T;
   galeria?: T;
   slug?: T;
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -978,6 +1012,7 @@ export interface HerramientasSelect<T extends boolean = true> {
   url?: T;
   estado?: T;
   orden?: T;
+  listoParaRevision?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1092,6 +1127,10 @@ export interface Inicio {
    * Shows the sponsors marked as featured on the home page.
    */
   mostrarPatrocinadoresDestacados?: boolean | null;
+  /**
+   * Tick it when you are done to tell editors and administrators it can be reviewed and published. It turns itself off on publishing.
+   */
+  listoParaRevision?: boolean | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1202,6 +1241,7 @@ export interface InicioSelect<T extends boolean = true> {
       };
   mostrarActividadesProximas?: T;
   mostrarPatrocinadoresDestacados?: T;
+  listoParaRevision?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

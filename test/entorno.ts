@@ -72,6 +72,8 @@ export async function iniciar(): Promise<Payload> {
   process.env.PAYLOAD_SECRET ||= 'secreto-solo-para-pruebas-automaticas'
   process.env.NEXT_PUBLIC_SERVER_URL ||= 'http://127.0.0.1:3104'
   process.env.MEDIA_DIR = mkdtempSync(path.join(tmpdir(), 'pruebas-media-'))
+  // Las pruebas nunca envían correo real, aunque .env tenga SMTP configurado.
+  delete process.env.SMTP_HOST
 
   const { getPayload } = await import('payload')
   const { default: config } = await import('../src/payload.config')

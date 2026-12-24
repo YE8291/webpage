@@ -3,7 +3,7 @@ import { ValidationError } from 'payload'
 
 import { t } from '../fields/etiquetas'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 // useAsTitle necesita texto: se arma "Temporada 2026" a partir del año.
 // También se avisa si el año ya existe, incluso al guardar borradores (la base de datos solo lo
@@ -51,7 +51,7 @@ export const Temporadas: CollectionConfig = {
     singular: t('Temporada', 'Season'),
   },
   admin: {
-    defaultColumns: ['titulo', 'nombreJuego', '_status', 'updatedAt'],
+    defaultColumns: ['titulo', 'nombreJuego', '_status', 'updatedAt', 'listoParaRevision'],
     description: t(
       'Historia del equipo año por año: el juego, los resultados y los premios.',
       'The team’s history year by year: the game, results and awards.',
@@ -186,6 +186,6 @@ export const Temporadas: CollectionConfig = {
         },
       ],
     },
+    campoListoParaRevision(),
   ],
 }
-

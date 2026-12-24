@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { t } from '../fields/etiquetas'
 import { campoImagen, campoOrden } from '../fields/imagenes'
 import { campoURL } from '../fields/url'
-import { accesoContenido, ganchosContenido, versionesConBorrador } from './comun'
+import { accesoContenido, campoListoParaRevision, ganchosContenido, versionesConBorrador } from './comun'
 
 export const Patrocinadores: CollectionConfig = {
   slug: 'patrocinadores',
@@ -12,7 +12,7 @@ export const Patrocinadores: CollectionConfig = {
     singular: t('Patrocinador', 'Sponsor'),
   },
   admin: {
-    defaultColumns: ['nombre', 'nivel', 'destacado', 'orden', '_status'],
+    defaultColumns: ['nombre', 'nivel', 'destacado', 'orden', '_status', 'listoParaRevision'],
     description: t(
       'Empresas e instituciones que apoyan al equipo.',
       'Companies and institutions that support the team.',
@@ -112,5 +112,6 @@ export const Patrocinadores: CollectionConfig = {
       label: t('Destacado', 'Featured'),
     },
     campoOrden(),
+    campoListoParaRevision(),
   ],
 }
