@@ -34,6 +34,9 @@ export async function rutasPublicas(payload: Payload): Promise<Entrada[]> {
     { ruta: '/unete' },
     { ruta: '/patrocinanos' },
     { ruta: '/privacidad' },
+    { ruta: '/terminos' },
+    { ruta: '/terceros' },
+    { ruta: '/cookies' },
     // La sección de herramientas existe solo con el interruptor encendido.
     ...(configuracion?.mostrarHerramientas ? [{ ruta: '/herramientas' }] : []),
   ]

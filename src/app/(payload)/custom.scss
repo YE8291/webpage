@@ -44,3 +44,40 @@
     font-weight: 600;
   }
 }
+
+// Inicio de sesión con Google, bajo el formulario de contraseña.
+.acceso-google {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+
+  &__boton {
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--theme-error-500);
+    border-radius: 4px;
+    background: var(--theme-error-50);
+    color: var(--theme-text);
+  }
+}
+
+.resumen-prueba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  button {
+    margin: 0;
+  }
+}

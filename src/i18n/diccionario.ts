@@ -193,9 +193,16 @@ export type Diccionario = {
     unete: string
     patrocinanos: string
     privacidad: string
+    terceros: string
+    terminos: string
+    cookies: string
   }
   formularios: Formularios
   privacidad: { titulo: string; intro: string; vacio: string; vacioContacto: string; metaDescripcion: string }
+  legal: Record<'cookies' | 'terceros' | 'terminos', { titulo: string; intro: string; metaDescripcion: string }> & {
+    vacio: string
+    vacioContacto: string
+  }
   noEncontrada: { titulo: string; texto: string; irInicio: string }
 }
 
@@ -332,6 +339,9 @@ export const es: Diccionario = {
     unete: 'Únete al equipo',
     patrocinanos: 'Patrocínanos',
     privacidad: 'Aviso de privacidad',
+    terminos: 'Términos de uso',
+    terceros: 'Servicios de terceros',
+    cookies: 'Cookies',
   },
   formularios: {
     avisoAbre: '(se abre en otra pestaña)',
@@ -393,6 +403,25 @@ export const es: Diccionario = {
     vacio: 'El equipo todavía no ha publicado su aviso de privacidad.',
     vacioContacto: 'Si tienes dudas sobre tus datos, escribe al correo de contacto del equipo:',
     metaDescripcion: 'Aviso de privacidad del sitio del equipo.',
+  },
+  legal: {
+    terminos: {
+      titulo: 'Términos de uso',
+      intro: 'Las reglas para usar este sitio.',
+      metaDescripcion: 'Términos de uso del sitio del equipo.',
+    },
+    terceros: {
+      titulo: 'Servicios de terceros',
+      intro: 'Qué empresas intervienen en el sitio y qué datos pueden ver.',
+      metaDescripcion: 'Servicios de terceros que usa el sitio del equipo.',
+    },
+    cookies: {
+      titulo: 'Cookies',
+      intro: 'Qué se guarda en tu navegador y para qué.',
+      metaDescripcion: 'Uso de cookies en el sitio del equipo.',
+    },
+    vacio: 'El equipo todavía no ha publicado este texto.',
+    vacioContacto: 'Si tienes dudas, escribe al correo de contacto del equipo:',
   },
   noEncontrada: {
     titulo: 'No encontramos esa página',
@@ -534,6 +563,9 @@ export const en: Diccionario = {
     unete: 'Join the team',
     patrocinanos: 'Sponsor us',
     privacidad: 'Privacy notice',
+    terminos: 'Terms of use',
+    terceros: 'Third-party services',
+    cookies: 'Cookies',
   },
   formularios: {
     avisoAbre: '(opens in a new tab)',
@@ -596,6 +628,25 @@ export const en: Diccionario = {
     vacioContacto: 'If you have questions about your data, write to the team contact email:',
     metaDescripcion: 'Privacy notice of the team website.',
   },
+  legal: {
+    terminos: {
+      titulo: 'Terms of use',
+      intro: 'The rules for using this site.',
+      metaDescripcion: 'Terms of use of the team’s site.',
+    },
+    terceros: {
+      titulo: 'Third-party services',
+      intro: 'Which companies take part in the site and what data they can see.',
+      metaDescripcion: 'Third-party services used by the team’s site.',
+    },
+    cookies: {
+      titulo: 'Cookies',
+      intro: 'What is stored in your browser and why.',
+      metaDescripcion: 'Use of cookies on the team’s site.',
+    },
+    vacio: 'The team has not published this text yet.',
+    vacioContacto: 'If you have questions, write to the team’s contact email:',
+  },
   noEncontrada: {
     titulo: 'We could not find that page',
     texto: 'The address may be misspelled or the page no longer exists.',
@@ -610,10 +661,13 @@ export const textos = (idioma: Idioma): Diccionario => diccionarios[idioma]
 export const rutas = {
   actividades: 'actividades',
   areas: 'areas',
+  cookies: 'cookies',
   herramientas: 'herramientas',
   patrocinadores: 'patrocinadores',
   patrocinanos: 'patrocinanos',
   privacidad: 'privacidad',
   robots: 'robots',
+  terceros: 'terceros',
+  terminos: 'terminos',
   unete: 'unete',
 } as const

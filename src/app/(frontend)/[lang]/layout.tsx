@@ -2,10 +2,12 @@ import '@fontsource-variable/archivo/wdth.css'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { draftMode } from 'next/headers'
 
 import '../tokens.css'
 import '../sitio.css'
 
+import { Analitica } from '../../../components/Analitica'
 import { BarraVistaPrevia } from '../../../components/BarraVistaPrevia'
 import { Cabecera } from '../../../components/Cabecera'
 import { Pie } from '../../../components/Pie'
@@ -59,6 +61,8 @@ export default async function LayoutIdioma({ children, params }: Props) {
           {children}
         </main>
         <Pie idioma={lang} />
+        {/* Nunca en la vista previa de borradores. */}
+        {(await draftMode()).isEnabled ? null : <Analitica token={env.analiticaToken} />}
       </body>
     </html>
   )

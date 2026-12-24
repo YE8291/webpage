@@ -2,6 +2,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { borrarMensajes, gestionarMensajes, nadie } from '../access'
 import { t } from '../fields/etiquetas'
+import { anotarBorrado } from '../hooks/actividad'
 
 export const estadosMensaje = [
   { label: t('Nuevo', 'New'), value: 'nuevo' },
@@ -45,6 +46,7 @@ export const Mensajes: CollectionConfig = {
     listSearchableFields: ['titulo', 'nombre', 'correo', 'organizacion'],
     useAsTitle: 'titulo',
   },
+  hooks: { afterDelete: [anotarBorrado] },
   access: {
     create: nadie,
     delete: borrarMensajes,

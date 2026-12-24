@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdminOrEditor } from '../access'
 import { t } from '../fields/etiquetas'
+import { anotarBorrado } from '../hooks/actividad'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { bloquearSiEstaEnUso } from '../hooks/enUso'
 
@@ -28,6 +29,7 @@ export const Divisiones: CollectionConfig = {
   },
   defaultSort: 'orden',
   hooks: {
+    afterDelete: [anotarBorrado],
     beforeDelete: [
       bloquearSiEstaEnUso({
         campo: 'division',

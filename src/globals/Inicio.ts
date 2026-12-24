@@ -7,6 +7,7 @@ import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { campoImagen } from '../fields/imagenes'
 import { campoURL } from '../fields/url'
 import { urlVistaPrevia } from '../lib/vistaPrevia'
+import { anotarGlobal, recordarEstadoGlobal } from '../hooks/actividad'
 import { apagarRevision, avisarGlobal } from '../hooks/avisos'
 import { impedirPublicarColaborador, soloBorradorColaboradorGlobal } from '../hooks/soloBorrador'
 
@@ -31,8 +32,8 @@ export const Inicio: GlobalConfig = {
     update: editarGlobal,
   },
   hooks: {
-    afterChange: [avisarGlobal],
-    beforeChange: [impedirPublicarColaborador, apagarRevision],
+    afterChange: [avisarGlobal, anotarGlobal],
+    beforeChange: [impedirPublicarColaborador, apagarRevision, recordarEstadoGlobal],
     beforeOperation: [soloBorradorColaboradorGlobal],
   },
   versions: versionesConBorrador,

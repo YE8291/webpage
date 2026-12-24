@@ -12,6 +12,8 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 
+import { esperarEnvios } from '../src/lib/correo'
+
 export const prefijo = 'prueba-automatica'
 
 try {
@@ -91,8 +93,18 @@ export async function iniciar(): Promise<Payload> {
   }
   const { totalDocs: usuarios } = await payload.count({ collection: 'users', overrideAccess: true })
   if (usuarios > 0) throw new Error('Me niego a correr: la base de pruebas ya tiene usuarios que no son de pruebas.')
+  // Solo después de comprobar que es una base de pruebas.
+  await limpiarSeguridad(payload)
   instancia = payload
   return payload
+}
+
+/** Registro de actividad, dispositivos y estado de las tareas. */
+export async function limpiarSeguridad(payload: Payload): Promise<void> {
+  await esperarEnvios()
+  await payload.db.deleteMany({ collection: 'registro-actividad', where: {} })
+  await payload.db.deleteMany({ collection: 'dispositivos', where: {} })
+  await payload.updateGlobal({ data: { resumenHasta: null }, overrideAccess: true, slug: 'estado-tareas' })
 }
 
 /** Borra solo lo que crearon las pruebas (usuarios con el prefijo). */
@@ -123,6 +135,8 @@ export async function crearUsuarios(payload: Payload) {
 }
 
 export async function cerrar(payload: Payload): Promise<void> {
+  await esperarEnvios()
   await limpiar(payload)
+  await limpiarSeguridad(payload)
   await payload.destroy()
 }

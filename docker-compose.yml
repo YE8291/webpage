@@ -61,6 +61,12 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      # Inicio de sesión con Google. Vacías: no aparece el botón.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
+      # Cloudflare Web Analytics. Vacía: las páginas no cargan ninguna medición.
+      CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${CLOUDFLARE_WEB_ANALYTICS_TOKEN:-}
       # Solo se llega por el túnel o por localhost. Sin ":" para permitir dejarla vacía a propósito.
       TRUSTED_PROXY_HEADER: ${TRUSTED_PROXY_HEADER-cf-connecting-ip}
     ports:

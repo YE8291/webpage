@@ -148,6 +148,32 @@ export const Configuracion: GlobalConfig = {
           ],
         },
         {
+          label: t('Legal', 'Legal'),
+          fields: [
+            campoTextoEnriquecido({
+              descripcion: t(
+                'Texto de la página /terminos. Es información pública. Si queda vacío, la página avisa que aún no está publicado.',
+                'Text of the /terminos page. It is public information. If empty, the page says it is not published yet.',
+              ),
+              etiqueta: t('Términos de uso', 'Terms of use'),
+              name: 'terminosUso',
+            }),
+            campoTextoEnriquecido({
+              descripcion: t(
+                'Texto de la página /terceros: qué empresas intervienen y qué datos ven.',
+                'Text of the /terceros page: which companies are involved and what data they see.',
+              ),
+              etiqueta: t('Servicios de terceros', 'Third-party services'),
+              name: 'serviciosTerceros',
+            }),
+            campoTextoEnriquecido({
+              descripcion: t('Texto de la página /cookies.', 'Text of the /cookies page.'),
+              etiqueta: t('Cookies', 'Cookies'),
+              name: 'cookies',
+            }),
+          ],
+        },
+        {
           label: t('Secciones', 'Sections'),
           fields: [
             {

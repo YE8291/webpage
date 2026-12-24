@@ -10,6 +10,8 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FiltrosMensajes as FiltrosMensajes_0c51abbf7a5f1efb6f97e63f69e553c1 } from '../../../components/admin/FiltrosMensajes'
+import { ResumenDePrueba as ResumenDePrueba_c6d54321ab9b1d0f95194bfdbb92d2fc } from '../../../components/admin/ResumenDePrueba'
+import { EntrarConGoogle as EntrarConGoogle_9494de67fea1ceb301176d9ed5b943ea } from '../../../components/admin/EntrarConGoogle'
 import { PendientesRevision as PendientesRevision_cece4ef3e64487e35d9287b6eac73bcc } from '../../../components/admin/PendientesRevision'
 import { MensajesNuevos as MensajesNuevos_ae9ed7219205fbc292472b6246fca704 } from '../../../components/admin/MensajesNuevos'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -28,6 +30,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/FiltrosMensajes#FiltrosMensajes": FiltrosMensajes_0c51abbf7a5f1efb6f97e63f69e553c1,
+  "/components/admin/ResumenDePrueba#ResumenDePrueba": ResumenDePrueba_c6d54321ab9b1d0f95194bfdbb92d2fc,
+  "/components/admin/EntrarConGoogle#EntrarConGoogle": EntrarConGoogle_9494de67fea1ceb301176d9ed5b943ea,
   "/components/admin/PendientesRevision#PendientesRevision": PendientesRevision_cece4ef3e64487e35d9287b6eac73bcc,
   "/components/admin/MensajesNuevos#MensajesNuevos": MensajesNuevos_ae9ed7219205fbc292472b6246fca704,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

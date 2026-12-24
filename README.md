@@ -100,6 +100,7 @@ Todas existen en `/es/...` y `/en/...` con los mismos segmentos.
 | `/actividades`, `/actividades/[slug]` | Próximas y pasadas por separado; detalle con fecha, lugar, mapa, costo, descripción y galería. Horas en `America/Monterrey`. Una actividad pasa a "pasada" al terminar (o, sin fecha de fin, al terminar el día en que empieza) |
 | `/patrocinadores` | Por nivel, con tamaño según el nivel, y la sección "Patrocínanos" con los beneficios y el correo |
 | `/robots`, `/robots/[slug]` | Temporadas (la más reciente primero) con resultados, premios y robots; detalle con especificaciones, video (enlace o YouTube sin cookies, que se carga solo al pedirlo) y galería |
+| `/privacidad`, `/terminos`, `/terceros`, `/cookies` | Textos legales (Configuración) |
 | `/herramientas` | Solo existe (y aparece en el menú, como desplegable) con **Mostrar la sección de herramientas** activado; si no, da 404 |
 | cualquier otra | 404 localizado con estado 404 |
 
@@ -129,7 +130,7 @@ Páginas `/es/unete`, `/en/unete`, `/es/patrocinanos`, `/en/patrocinanos` y `/es
 - **Aviso de privacidad:** se edita en Configuración, pestaña **Privacidad** (con versión en español e inglés). La migración y el contenido de ejemplo cargan un texto de **prueba marcado como pendiente de revisión por el equipo**; no es un texto legal. Reemplázalo antes de publicar. Si el campo se vacía, `/privacidad` muestra un aviso de que aún no está publicado (con el correo de contacto) y no falla.
 - **Validación y accesibilidad:** el servidor valida y limita la longitud de cada campo (nombre 100, empresa 150, correo 254, mensaje 10 a 2000 caracteres); los errores salen por campo, en el idioma de la página, con un resumen enlazado, y se conserva lo escrito. Funciona **sin JavaScript** (Server Actions con `useActionState`).
 - **Antispam sin servicios externos** (`src/lib/antispam.ts`): campo trampa oculto (si se llena, se responde "éxito" sin guardar); token firmado con la hora de carga (tiempo mínimo de 3 s, caduca a las 2 h); marca única por formulario cargado, de modo que un doble clic o una recarga **no duplican** el mensaje (se guarda solo su huella SHA-256, con índice único); y límite de **10 intentos por hora por IP**. Los límites viven en memoria del proceso (se reinician con el servidor y se liberan solos al pasar la hora).
-- **IP del visitante:** por defecto **no se lee ninguna cabecera** (son falsificables). Con `TRUSTED_PROXY_HEADER` se elige la cabecera de un proxy de confianza (`cf-connecting-ip` para Cloudflare Tunnel). Si la IP no se conoce, todos comparten un cupo global de 60 intentos por hora (no es un bloqueo permanente: se libera solo). La IP **no se guarda** en la base de datos ni en los registros, y los registros de error no llevan datos personales. Con Cloudflare Tunnel conviene que el servidor no sea accesible por otra vía (por ejemplo la red local), porque por ahí cualquiera podría enviar esa cabecera.
+- **IP del visitante:** por defecto **no se lee ninguna cabecera** (son falsificables). Con `TRUSTED_PROXY_HEADER` se elige la cabecera de un proxy de confianza (`cf-connecting-ip` para Cloudflare Tunnel). Si la IP no se conoce, todos comparten un cupo global de 60 intentos por hora (no es un bloqueo permanente: se libera solo). Los formularios **no guardan la IP** (el Registro de actividad del panel sí la guarda 180 días), y los registros de error no llevan datos personales. Con Cloudflare Tunnel conviene que el servidor no sea accesible por otra vía (por ejemplo la red local), porque por ahí cualquiera podría enviar esa cabecera.
 
 ### Server Actions detrás de un proxy o por IP local
 
@@ -192,10 +193,12 @@ Detalles que conviene saber:
 | Listo para revisión | Un colaborador enciende la casilla **Listo para revisión** (barra lateral de Actividades, Áreas, Patrocinadores, Temporadas, Robots, Herramientas y Página de inicio) | Administradores y editores |
 | Publicado | Un **editor** publica algo: nuevo, desde borrador o al guardar cambios sobre algo publicado. Si publica un administrador no se avisa | Administradores |
 | Cambio de contraseña | Alguien usa «¿Olvidaste tu contraseña?» en `/admin` | La cuenta que lo pide |
+| Dispositivo nuevo | Una cuenta entra desde un navegador que no se conocía | La propia cuenta, siempre |
+| Resumen semanal | Lunes 8:00 (Torreón) | Administradores activos con notificaciones |
 
 - El aviso de revisión sale solo cuando la casilla pasa de apagada a encendida; volver a guardar no lo repite. Como el panel autoguarda, sale unos segundos después de marcarla. Al publicar, la casilla se apaga sola.
 - El tablero muestra a administradores y editores lo que está pendiente, y las listas tienen la columna y el filtro **Listo para revisión**.
-- No reciben avisos quien hizo la acción, las cuentas bloqueadas ni quien desactivó **Recibir notificaciones por correo** en su cuenta (activada por defecto; un administrador puede cambiarla a cualquiera).
+- Lo que sigue se refiere a los avisos de revisión y publicación (los de seguridad se describen en [Acceso y seguridad](#acceso-y-seguridad)). No los reciben quien hizo la acción, las cuentas bloqueadas o desactivadas ni quien desactivó **Recibir notificaciones por correo** en su cuenta (activada por defecto; un administrador puede cambiarla a cualquiera).
 - Como máximo **un correo por documento y tipo de aviso cada 10 minutos**. El límite vive en la memoria del servidor: se reinicia con él.
 - Divisiones, niveles de patrocinio, imágenes y Configuración del sitio no tienen borradores y no generan avisos.
 - El envío ocurre después de guardar y nunca hace fallar un guardado. Si falla, se registra (sin direcciones ni textos) y **no se reintenta**; lo que esté en cola al reiniciar el servidor se pierde.
@@ -223,6 +226,60 @@ Detalles que conviene saber:
 6. Comprueba con «¿Olvidaste tu contraseña?» en `/admin` y revisa `docker compose logs web` si no llega.
 
 Sin `SMTP_HOST` (o con un valor mal escrito) el sitio funciona igual, no envía nada y deja una advertencia al arrancar. Gmail limita los envíos diarios (alrededor de 500 destinatarios en una cuenta gratuita, 2000 en Google Workspace); cada aviso cuenta un correo por persona.
+
+## Acceso y seguridad
+
+### Entrar con Google
+
+Opcional. Con `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` aparece **Entrar con Google** en `/admin/login`; sin ellas no hay botón y `/auth/google` responde 404. La contraseña sigue funcionando para todos.
+
+- **No hay registro:** solo entra quien un administrador ya dio de alta en **Usuarios** con ese correo (se compara en minúsculas).
+- La primera vez se guarda el identificador de la cuenta de Google. Desde entonces se exige el mismo: un correo reciclado no hereda la cuenta. Un administrador puede usar **Desvincular Google** en el usuario.
+- Rechaza cuentas desactivadas o bloqueadas. Con `GOOGLE_ALLOWED_DOMAINS` exige además que la cuenta sea de ese dominio de Google Workspace (claim `hd` igual al dominio del correo).
+- Rutas: `/auth/google` (ida) y `/auth/google/callback` (retorno). Flujo de código con PKCE, `state` y `nonce` en una cookie firmada de 10 minutos y de un solo uso, `id_token` verificado contra las claves de Google, y límite de 30 intentos por IP cada 15 minutos. La sesión es la misma que con contraseña (8 horas).
+- Los mensajes de error son genéricos a propósito; el motivo queda en el **Registro de actividad**.
+
+#### Crear la credencial en Google Cloud Console
+
+1. En <https://console.cloud.google.com> crea un proyecto (p. ej. «Sitio 8291»).
+2. **Google Auth Platform → Branding / Audience** (pantalla de consentimiento): nombre de la aplicación y correo de contacto. Público:
+   - **Interno** si el proyecto pertenece a la organización de Google Workspace de la escuela (lo crea o autoriza su administrador): solo entran cuentas de la escuela.
+   - **Externo** en caso contrario; puede quedarse en **Prueba** agregando como *usuarios de prueba* a cada persona del equipo (máximo 100).
+3. **Clients → Create client**, tipo **Aplicación web**:
+   - *Orígenes autorizados de JavaScript:* la dirección del sitio, p. ej. `https://equipo.ejemplo.org`.
+   - *URI de redirección autorizados:* `https://equipo.ejemplo.org/auth/google/callback` (es decir, `${NEXT_PUBLIC_SERVER_URL}/auth/google/callback`, sin barra final).
+4. Copia el ID de cliente y el secreto a `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) y ejecuta `docker compose up -d`.
+
+Google solo admite `http` para `localhost`: desde una IP de la red local el botón no funciona (la contraseña sí).
+
+`GOOGLE_OIDC_TEST_ISSUER` es **solo para pruebas** (ver `.env.example` y `test/oidcFalso.ts`); nunca la definas en un servidor.
+
+### Cuenta activa
+
+En cada usuario, **Cuenta activa** (encendida por defecto; solo un administrador la cambia, y no en la suya). Al apagarla la persona no entra de ninguna forma y sus sesiones abiertas dejan de valer al momento.
+
+### Aviso de dispositivo nuevo
+
+Al entrar (con cualquier método) se deja una cookie aleatoria de dispositivo; la base solo guarda su huella. Si la cuenta no conocía ese dispositivo, se le manda un correo con fecha (hora de Torreón), método, navegador, sistema e IP si se conoce. No depende de la preferencia de notificaciones. La primera vez que cada persona entre tras instalar esta versión recibirá uno. Necesita SMTP.
+
+### Registro de actividad
+
+En el panel, **Configuración → Registro de actividad** (solo administradores; nadie lo edita ni borra): inicios y cierres de sesión, intentos fallidos, bloqueos, accesos denegados con Google, dispositivos nuevos, publicar, despublicar, papelera, borrados y cambios de usuarios, con IP (si se conoce) y navegador. Se purga a los **180 días**. Del correo de quien no está registrado no se guarda nada (con Google, solo el dominio). Los intentos fallidos se anotan como máximo 60 por hora y por IP, para que nadie llene la base.
+
+### Resumen semanal
+
+Los lunes a las 8:00 de Torreón, a los administradores activos con notificaciones. Lo programa el propio servidor y guarda hasta dónde envió: no se duplica tras un reinicio y, si estaba apagado el lunes, sale al arrancar. En el Registro de actividad, el botón **Enviarme el resumen de prueba** manda los últimos 7 días solo a quien lo pulsa.
+
+## Información legal
+
+`/es|en/terminos`, `/terceros` y `/cookies`, enlazadas en el pie junto al aviso de privacidad e incluidas en el mapa del sitio. Se editan en **Configuración → Legal**. La migración rellena esos textos solo donde estén vacíos (los originales están en `src/seed/legal.ts`); revísalos antes de publicar. En una instalación nueva sin contenido de ejemplo quedan vacíos y la página lo avisa. El aviso de privacidad actualizado (`avisoPrivacidadActualEs/En`) solo se carga con `pnpm seed`: en un sitio que ya existe hay que actualizarlo a mano en **Configuración → Privacidad**.
+
+## Métricas (Cloudflare Web Analytics)
+
+No usa cookies. Elige **una** de las dos formas, nunca ambas (se contaría doble):
+
+1. **Con token:** en Cloudflare, *Web Analytics → Add a site*, copia el `token` del fragmento (no pegues el fragmento) en `CLOUDFLARE_WEB_ANALYTICS_TOKEN` y ejecuta `docker compose up -d`. El sitio lo carga solo en las páginas públicas (no en `/admin` ni en la vista previa).
+2. **Sin token:** como el dominio pasa por Cloudflare, puedes activar la medición automática en *Web Analytics* del panel de Cloudflare y dejar la variable vacía. Cloudflare inyecta el fragmento en todas las páginas HTML, también `/admin`, salvo que lo excluyas con sus reglas.
 
 ## Contenido del panel
 
@@ -300,6 +357,7 @@ En `.env` completa:
 - `NEXT_PUBLIC_SERVER_URL`: la dirección pública, por ejemplo `https://equipo.ejemplo.org` (sin barra final). Queda compilada en el sitio: **si la cambias, ejecuta `docker compose up -d --build`**.
 - `ALLOW_INDEXING=true` solo cuando el sitio sea el definitivo.
 - `SMTP_*`: opcional, para los avisos por correo (ver [Notificaciones por correo](#notificaciones-por-correo)).
+- `GOOGLE_*` y `CLOUDFLARE_WEB_ANALYTICS_TOKEN`: opcionales (ver [Acceso y seguridad](#acceso-y-seguridad) y [Métricas](#métricas-cloudflare-web-analytics)).
 - `DATABASE_URL` se ignora en producción. `TRUSTED_PROXY_HEADER` ya vale `cf-connecting-ip`.
 
 Deja todavía comentadas `COMPOSE_PROFILES` y `TUNNEL_TOKEN`: primero se crea el administrador.
@@ -423,7 +481,8 @@ En las pruebas, la primera construcción llegó a ocupar unos 4 GB de memoria: e
 │   ├── lib/                  Consultas (datos.ts), colores, fechas, metadatos y vista previa
 │   ├── hooks/                Ganchos: colaboradores solo borrador, bloqueo de borrado en uso
 │   ├── migrations/           Migraciones de la base de datos (generadas)
-│   ├── seed/                 Contenido de ejemplo (pnpm seed)
+│   ├── seed/                 Contenido de ejemplo (pnpm seed) y textos legales
+│   ├── instrumentation.ts    Al arrancar: valida el entorno e inicia las tareas programadas
 │   ├── proxy.ts              Idioma de "/" y 404 localizado
 │   ├── env.ts                Lectura y validación de variables de entorno
 │   └── payload.config.ts     Configuración de Payload

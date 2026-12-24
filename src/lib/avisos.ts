@@ -79,6 +79,7 @@ async function destinatarios(payload: Payload, tipo: TipoAviso, actorId: number 
         { rol: { in: destinatariosPorTipo[tipo] } },
         { id: { not_equals: actorId } },
         { notificacionesCorreo: { not_equals: false } },
+        { activo: { not_equals: false } },
       ],
     },
   })

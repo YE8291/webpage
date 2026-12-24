@@ -78,6 +78,8 @@ export interface Config {
     robots: Robot;
     herramientas: Herramienta;
     mensajes: Mensaje;
+    'registro-actividad': RegistroActividad;
+    dispositivos: Dispositivo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +98,8 @@ export interface Config {
     robots: RobotsSelect<false> | RobotsSelect<true>;
     herramientas: HerramientasSelect<false> | HerramientasSelect<true>;
     mensajes: MensajesSelect<false> | MensajesSelect<true>;
+    'registro-actividad': RegistroActividadSelect<false> | RegistroActividadSelect<true>;
+    dispositivos: DispositivosSelect<false> | DispositivosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -108,10 +112,12 @@ export interface Config {
   globals: {
     inicio: Inicio;
     configuracion: Configuracion;
+    'estado-tareas': EstadoTarea;
   };
   globalsSelect: {
     inicio: InicioSelect<false> | InicioSelect<true>;
     configuracion: ConfiguracionSelect<false> | ConfiguracionSelect<true>;
+    'estado-tareas': EstadoTareasSelect<false> | EstadoTareasSelect<true>;
   };
   locale: 'es' | 'en';
   widgets: {
@@ -153,6 +159,16 @@ export interface User {
    * Emails about content ready for review (administrators and editors) and about what editors publish (administrators).
    */
   notificacionesCorreo?: boolean | null;
+  /**
+   * Turn it off so the person cannot sign in (neither with a password nor with Google). Their open sessions end at once. Only an administrator can change it, and not on their own account.
+   */
+  activo?: boolean | null;
+  googleSub?: string | null;
+  googleVinculadoEl?: string | null;
+  /**
+   * Tick it and save to forget the linked Google account. The next one that signs in with this email will be linked.
+   */
+  desvincularGoogle?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -660,6 +676,56 @@ export interface Mensaje {
   createdAt: string;
 }
 /**
+ * Who signed in, who failed to, and who published, deleted or changed users. Kept for 180 days. It cannot be edited or deleted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registro-actividad".
+ */
+export interface RegistroActividad {
+  id: number;
+  evento:
+    | 'acceso'
+    | 'acceso-fallido'
+    | 'bloqueo'
+    | 'google-denegado'
+    | 'salida'
+    | 'dispositivo-nuevo'
+    | 'publicar'
+    | 'despublicar'
+    | 'papelera'
+    | 'borrar'
+    | 'usuario-alta'
+    | 'usuario-baja'
+    | 'rol-cambiado'
+    | 'cuenta-activada'
+    | 'cuenta-desactivada'
+    | 'google-vinculado'
+    | 'google-desvinculado';
+  persona?: string | null;
+  usuario?: (number | null) | User;
+  detalle?: string | null;
+  metodo?: ('contrasena' | 'google') | null;
+  ip?: string | null;
+  navegador?: string | null;
+  sistema?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dispositivos".
+ */
+export interface Dispositivo {
+  id: number;
+  usuario?: (number | null) | User;
+  huella: string;
+  navegador?: string | null;
+  sistema?: string | null;
+  ultimoAcceso: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -777,6 +843,10 @@ export interface UsersSelect<T extends boolean = true> {
   nombre?: T;
   rol?: T;
   notificacionesCorreo?: T;
+  activo?: T;
+  googleSub?: T;
+  googleVinculadoEl?: T;
+  desvincularGoogle?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1039,6 +1109,35 @@ export interface MensajesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registro-actividad_select".
+ */
+export interface RegistroActividadSelect<T extends boolean = true> {
+  evento?: T;
+  persona?: T;
+  usuario?: T;
+  detalle?: T;
+  metodo?: T;
+  ip?: T;
+  navegador?: T;
+  sistema?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dispositivos_select".
+ */
+export interface DispositivosSelect<T extends boolean = true> {
+  usuario?: T;
+  huella?: T;
+  navegador?: T;
+  sistema?: T;
+  ultimoAcceso?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1215,9 +1314,73 @@ export interface Configuracion {
     [k: string]: unknown;
   } | null;
   /**
+   * Text of the /terminos page. It is public information. If empty, the page says it is not published yet.
+   */
+  terminosUso?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Text of the /terceros page: which companies are involved and what data they see.
+   */
+  serviciosTerceros?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Text of the /cookies page.
+   */
+  cookies?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Turns on the Tools section on the public site. While off, nobody outside the panel can see the tools.
    */
   mostrarHerramientas?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "estado-tareas".
+ */
+export interface EstadoTarea {
+  id: number;
+  resumenHasta?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1272,7 +1435,20 @@ export interface ConfiguracionSelect<T extends boolean = true> {
         youtube?: T;
       };
   avisoPrivacidad?: T;
+  terminosUso?: T;
+  serviciosTerceros?: T;
+  cookies?: T;
   mostrarHerramientas?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "estado-tareas_select".
+ */
+export interface EstadoTareasSelect<T extends boolean = true> {
+  resumenHasta?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

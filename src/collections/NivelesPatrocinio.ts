@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdminOrEditor } from '../access'
 import { campoColor } from '../fields/color'
 import { t } from '../fields/etiquetas'
+import { anotarBorrado } from '../hooks/actividad'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 import { bloquearSiEstaEnUso } from '../hooks/enUso'
 
@@ -29,6 +30,7 @@ export const NivelesPatrocinio: CollectionConfig = {
   },
   defaultSort: 'orden',
   hooks: {
+    afterDelete: [anotarBorrado],
     beforeDelete: [
       bloquearSiEstaEnUso({
         campo: 'nivel',

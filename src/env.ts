@@ -1,6 +1,7 @@
 import path from 'path'
 
 import { cabecerasIPValidas, type CabeceraIP } from './lib/cabecerasIP'
+import { leerGoogle } from './lib/googleConfig'
 import { leerSMTP } from './lib/smtp'
 
 function required(name: string): string {
@@ -41,14 +42,28 @@ function parseCabeceraIP(): CabeceraIP | null {
   )
 }
 
+// Token de Cloudflare Web Analytics. Vacío: las páginas no cargan ninguna medición.
+function parseTokenAnalitica(): string | null {
+  const v = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim()
+  if (!v) return null
+  if (/^[A-Za-z0-9_-]{16,128}$/.test(v)) return v
+  console.warn('CLOUDFLARE_WEB_ANALYTICS_TOKEN no parece un token válido: se ignora.')
+  return null
+}
+
+const serverURL = parseServerURL(required('NEXT_PUBLIC_SERVER_URL'))
+
 export const env = {
+  analiticaToken: parseTokenAnalitica(),
+  /** null = inicio de sesión con Google apagado. Lanza si el proveedor de pruebas está mal usado. */
+  google: leerGoogle(process.env, serverURL),
   // Mientras el sitio sea de prueba los buscadores no deben indexarlo: solo ALLOW_INDEXING=true lo permite.
   indexacionPermitida: process.env.ALLOW_INDEXING?.trim().toLowerCase() === 'true',
   proxyConfiable: parseCabeceraIP(),
   databaseURL: required('DATABASE_URL'),
   mediaDir: parseMediaDir(),
   payloadSecret: required('PAYLOAD_SECRET'),
-  serverURL: parseServerURL(required('NEXT_PUBLIC_SERVER_URL')),
+  serverURL,
   smtp: leerSMTP(process.env),
 }
 

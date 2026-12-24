@@ -21,8 +21,8 @@ import {
 
 import { inicioDelDia } from '../lib/fecha'
 import config from '../payload.config'
-import { avisoPrivacidadEn, avisoPrivacidadEs } from './avisoPrivacidad'
 import { crearImagen, type FormaImagen } from './imagenes'
+import { avisoPrivacidadActualEn, avisoPrivacidadActualEs, textosLegales } from './legal'
 import { textoEnriquecido } from './lexical'
 
 const coleccionesDeContenido: CollectionSlug[] = [
@@ -467,7 +467,8 @@ async function sembrar() {
       data: {
         direccion: 'Calz. Cuauhtémoc 1480 Sur, Eduardo Guerra, 27280 Torreón, Coah.',
         email: 'first@bateil.edu.mx',
-        avisoPrivacidad: avisoPrivacidadEs,
+        ...textosLegales.es,
+        avisoPrivacidad: avisoPrivacidadActualEs,
         mostrarHerramientas: false,
         nombreEquipo: 'Golden Yellow Experience',
         numeroEquipo: 8291,
@@ -482,7 +483,7 @@ async function sembrar() {
     } as never)
     await payload.updateGlobal({
       ...base,
-      data: { avisoPrivacidad: avisoPrivacidadEn },
+      data: { ...textosLegales.en, avisoPrivacidad: avisoPrivacidadActualEn },
       locale: 'en',
       slug: 'configuracion',
     } as never)

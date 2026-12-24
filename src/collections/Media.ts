@@ -4,6 +4,7 @@ import { ValidationError } from 'payload'
 import { esAdmin, esAdminOEditor, esColaborador, esPersonal } from '../access'
 import { env } from '../env'
 import { t } from '../fields/etiquetas'
+import { ganchosBorrado } from '../hooks/actividad'
 import { obligatorioEnEspanol } from '../fields/obligatorio'
 
 export const tamanoMaximoBytes = 10 * 1024 * 1024
@@ -87,7 +88,7 @@ export const Media: CollectionConfig = {
     },
   },
   defaultSort: '-createdAt',
-  hooks: { beforeChange: [antesDeGuardar] },
+  hooks: { ...ganchosBorrado, beforeChange: [antesDeGuardar] },
   trash: true,
   upload: {
     adminThumbnail: 'thumbnail',

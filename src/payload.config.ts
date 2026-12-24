@@ -8,18 +8,21 @@ import { fileURLToPath } from 'url'
 
 import { Actividades } from './collections/Actividades'
 import { Areas } from './collections/Areas'
+import { Dispositivos } from './collections/Dispositivos'
 import { Divisiones } from './collections/Divisiones'
 import { Herramientas } from './collections/Herramientas'
 import { Media, tamanoMaximoBytes } from './collections/Media'
 import { Mensajes } from './collections/Mensajes'
 import { NivelesPatrocinio } from './collections/NivelesPatrocinio'
 import { Patrocinadores } from './collections/Patrocinadores'
+import { RegistroActividad } from './collections/RegistroActividad'
 import { Robots } from './collections/Robots'
 import { Temporadas } from './collections/Temporadas'
 import { Users } from './collections/Users'
 import { env, useSecureCookies } from './env'
 import { editorTexto } from './fields/textoEnriquecido'
 import { Configuracion } from './globals/Configuracion'
+import { EstadoTareas } from './globals/EstadoTareas'
 import { Inicio } from './globals/Inicio'
 import { adaptadorCorreo } from './lib/correo'
 
@@ -32,7 +35,10 @@ const origenes = useSecureCookies ? [env.serverURL] : []
 
 export default buildConfig({
   admin: {
+    // Sin Gravatar: así el navegador no envía nada de las cuentas a un tercero.
+    avatar: 'default',
     components: {
+      afterLogin: ['/components/admin/EntrarConGoogle#EntrarConGoogle'],
       beforeDashboard: [
         '/components/admin/PendientesRevision#PendientesRevision',
         '/components/admin/MensajesNuevos#MensajesNuevos',
@@ -54,6 +60,8 @@ export default buildConfig({
     Robots,
     Herramientas,
     Mensajes,
+    RegistroActividad,
+    Dispositivos,
   ],
   cors: origenes,
   csrf: origenes,
@@ -63,7 +71,7 @@ export default buildConfig({
     pool: { connectionString: env.databaseURL },
     push: false,
   }),
-  globals: [Inicio, Configuracion],
+  globals: [Inicio, Configuracion, EstadoTareas],
   graphQL: { disable: true },
   i18n: {
     fallbackLanguage: 'es',

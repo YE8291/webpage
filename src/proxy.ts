@@ -62,7 +62,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Se excluyen el panel, la API de Payload, los archivos internos de Next, la vista previa y
+  // Se excluyen el panel, el inicio de sesión con Google (/auth), la API de Payload, los archivos internos de Next, la vista previa y
   // cualquier archivo con extensión (imágenes, fuentes, favicon...).
-  matcher: ['/((?!api(?:/|$)|admin(?:/|$)|_next/|vista-previa(?:/|$)|.*\\.[a-zA-Z0-9]+$).*)'],
+  matcher: ['/((?!api(?:/|$)|admin(?:/|$)|auth(?:/|$)|_next/|vista-previa(?:/|$)|.*\\.[a-zA-Z0-9]+$).*)'],
 }

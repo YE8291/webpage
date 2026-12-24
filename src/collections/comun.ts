@@ -9,6 +9,7 @@ import {
   leerVersiones,
 } from '../access'
 import { t } from '../fields/etiquetas'
+import { anotarBorrado, anotarContenido, recordarEstado } from '../hooks/actividad'
 import { apagarRevision, avisarColeccion } from '../hooks/avisos'
 import { impedirPublicarColaborador, soloBorradorColaborador } from '../hooks/soloBorrador'
 
@@ -32,8 +33,9 @@ export const accesoContenido = {
 
 /** Ganchos del contenido con borradores: colaboradores solo borrador y avisos por correo. */
 export const ganchosContenido = {
-  afterChange: [avisarColeccion],
-  beforeChange: [impedirPublicarColaborador, apagarRevision],
+  afterChange: [avisarColeccion, anotarContenido],
+  afterDelete: [anotarBorrado],
+  beforeChange: [impedirPublicarColaborador, apagarRevision, recordarEstado],
   beforeOperation: [soloBorradorColaborador],
 } satisfies CollectionConfig['hooks']
 

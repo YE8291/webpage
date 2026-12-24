@@ -58,6 +58,13 @@ export async function Pie({ idioma }: { idioma: Idioma }) {
                 {t.pie.privacidad}
               </Link>
             </li>
+            {(['terminos', 'terceros', 'cookies'] as const).map((pagina) => (
+              <li key={pagina}>
+                <Link href={ruta(idioma, pagina)} prefetch={false}>
+                  {t.pie[pagina]}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
